@@ -1,0 +1,7 @@
+# Lean build output (rebuilt by `lake build`)
+lean/.lake/
+# LaTeX auxiliary files
+paper/*.aux
+paper/*.log
+paper/*.out
+__pycache__/

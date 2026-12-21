@@ -1,0 +1,953 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{newunicodechar}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∨}{\ensuremath{\lor}}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rp}{\mathbb{R}^4_{+}}
+\newcommand{\sm}{s^{-}}
+\newcommand{\sP}{s^{+}}
+\newcommand{\Pm}{P^2_{-}}
+\newcommand{\Pp}{P^2_{+}}
+\newcommand{\Etop}{E_{\mathrm{top}}}
+\newcommand{\Ebot}{E_{\mathrm{bot}}}
+\DeclareMathOperator{\Real}{Re}
+\DeclareMathOperator{\interior}{int}
+\DeclareMathOperator{\spn}{span}
+
+\title{Every $\omega$-limit set of the four-dimensional antithetic\\
+integral feedback system is the equilibrium or a periodic orbit}
+
+% TODO: authors and affiliations.
+\author{[Authors]}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the four-dimensional nonlinear system obtained by closing an antithetic integral
+controller around a two-dimensional linear plant. It has a unique equilibrium $e$ and, depending on
+the parameters, periodic orbits. Two recent results bear on its global behavior. Every solution is
+bounded. Every $\omega$-limit set that does not contain $e$ is a periodic orbit. Together they leave
+open the possibility of an $\omega$-limit set that contains $e$ but is neither $\{e\}$ nor a
+periodic orbit: a homoclinic loop, a chain of such loops, or a more complicated invariant set.
+We show that this cannot happen. For every choice of the positive parameters, every $\omega$-limit
+set in the nonnegative orthant is either $\{e\}$ or a nonconstant periodic orbit.
+
+The new ingredient is a spectral lemma for strongly $2$-positive linear flows. It locates the two
+generalized eigenspaces of the Jacobian $J(e)$ relative to the sign-variation cones. The eigenspace
+of the two leading eigenvalues lies in $P^2_+$. The eigenspace of the other two lies in the open set
+where the vector has at least two sign changes. The second inclusion also supplies a step used,
+without proof, in an earlier result on the existence of periodic orbits.
+
+As consequences:
+\begin{itemize}[nosep]
+\item If $e$ is not Lyapunov stable, every solution such that $x(t)-e$ has at most one sign change
+at some time converges to a periodic orbit.
+\item If $e$ is not Lyapunov stable, the solutions converging to $e$ form a set of measure zero.
+\end{itemize}
+
+The part of the argument specific to this paper has been checked in the Lean~4 proof assistant with
+the Mathlib library, relative to an explicit list of results quoted from the literature.
+\end{abstract}
+
+\section{Introduction}
+
+Antithetic integral feedback, introduced by Briat, Gupta and Khammash~\cite{BGK16}, has become a
+standard architecture for robust perfect adaptation in synthetic biology. The simplest closed loop
+couples the controller species $x_1,x_4$ to a two-dimensional linear plant $x_2,x_3$:
+\begin{equation}\label{eq:sys}
+\begin{aligned}
+\dot x_1 &= \alpha_1-\alpha_2x_1x_4, &\qquad \dot x_2 &= \alpha_3x_1-\alpha_4x_2,\\
+\dot x_3 &= \alpha_5x_2-\alpha_6x_3, &\qquad \dot x_4 &= \alpha_7x_3-\alpha_8x_1x_4,
+\end{aligned}
+\end{equation}
+with all $\alpha_i>0$. The system is considered on the closed nonnegative orthant $\Rp$, which is
+forward invariant.
+
+System~\eqref{eq:sys} has a unique equilibrium $e\in\interior\Rp$. Depending on the parameters,
+$e$ can lose stability through a Hopf bifurcation~\cite{BGK16}. Two recent papers have clarified
+its global dynamics:
+\begin{itemize}
+\item Margaliot, Wu and Sontag~\cite{MWS25} showed that \eqref{eq:sys} is strongly
+$2$-cooperative in the sense of Weiss and Margaliot~\cite{WM21}. Consequently every bounded solution
+whose $\omega$-limit set does not contain $e$ converges to a periodic orbit~\cite[Prop.~2]{MWS25}.
+\item Wafi, de Oliveira and Sontag~\cite{WOS26} showed that every solution of \eqref{eq:sys} in
+$\Rp$ is bounded~\cite[Thm.~1]{WOS26}.
+\end{itemize}
+Combining the two, every $\omega$-limit set either contains $e$ or is a periodic orbit. That still
+allows an $\omega$-limit set that contains $e$ together with other points. Examples are a homoclinic
+loop, several loops, or a chaotic invariant set accumulating on $e$.
+
+Our main result rules this out.
+
+\begin{theorem}\label{thm:main}
+For every $\alpha\in(0,\infty)^8$ and every $x_0\in\Rp$, the $\omega$-limit set $\omega(x_0)$ is
+either $\{e\}$ or a nonconstant periodic orbit.
+\end{theorem}
+
+The proof uses the theory of strongly $2$-cooperative systems, as in~\cite{MWS25}. Its key new
+ingredient is a spectral lemma (Lemma~\ref{lem:S} and Corollary~\ref{cor:S}). It describes where the
+two generalized eigenspaces of $J(e)$ lie relative to the cones
+\[
+P^2_-=\{\sm\le1\},\qquad P^2_+=\{\sP\le1\}.
+\]
+Write $E_1$ for the eigenspace of the leading pair of eigenvalues and $E_3$ for that of the remaining
+pair. Then:
+\begin{itemize}
+\item $E_1\setminus\{0\}\subset\Pp$;
+\item $E_3\setminus\{0\}\subset\{\sm\ge2\}$.
+\end{itemize}
+The second inclusion is new. It is also the fact needed in the proof of~\cite[Prop.~3]{MWS25}, where
+it is used without proof (Remark~\ref{rem:gap}).
+
+With the spectral lemma, the argument splits according to the sign structure of $x(t)-e$:
+\begin{itemize}
+\item If $\sm(x(t)-e)\ge2$ for all $t$, the solution stays in a cone around $E_3$, where the
+linearization is contracting. Hence $x(t)\to e$ as soon as $e\in\omega(x_0)$.
+\item If $\sm(x(t_0)-e)\le1$ at some time, then strong $2$-cooperativity traps $x(t)-e$ in $\Pp$ for
+all later times. When $e$ is unstable, this is incompatible with $\omega(x_0)$ containing a point of
+the stable set of $e$. That stable set is tangent to $E_3$.
+\end{itemize}
+The second case requires a careful local analysis at $e$, including the non-hyperbolic (Hopf) case.
+Numerically, both supercritical and subcritical Hopf points occur (Section~\ref{sec:num}).
+
+The paper is organized as follows:
+\begin{itemize}
+\item Section~\ref{sec:prelim} collects preliminaries.
+\item Section~\ref{sec:results} states the main results.
+\item Section~\ref{sec:spectral} proves the spectral lemma.
+\item Section~\ref{sec:proof} proves Theorem~\ref{thm:main}.
+\item Section~\ref{sec:remarks} contains corollaries and remarks, including a change of variables
+that puts \eqref{eq:sys} in cyclic feedback form.
+\item Section~\ref{sec:num} reports numerical experiments.
+\item Section~\ref{sec:lean} describes the Lean formalization.
+\end{itemize}
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{The system}
+
+Write \eqref{eq:sys} as $\dot x=f(x)$ and let $\varphi_t$ denote its (local) flow. The unique
+equilibrium in $\Rp$ is~\cite[(5)]{MWS25}
+\begin{equation}\label{eq:e}
+e=\Big(\frac{\alpha_1\alpha_4\alpha_6\alpha_8}{\alpha_2\alpha_3\alpha_5\alpha_7},\
+\frac{\alpha_1\alpha_6\alpha_8}{\alpha_2\alpha_5\alpha_7},\
+\frac{\alpha_1\alpha_8}{\alpha_2\alpha_7},\
+\frac{\alpha_3\alpha_5\alpha_7}{\alpha_4\alpha_6\alpha_8}\Big)^{\!\top}\in\interior\Rp .
+\end{equation}
+In fact $e$ is the only zero of $f$ in all of $\R^4$.
+
+System~\eqref{eq:sys} is the special case of the system in~\cite{WOS26} with a two-dimensional plant.
+The plant is $(x_2,x_3)$ with
+\[
+A_{\mathrm{p}}=\begin{pmatrix}-\alpha_4&0\\\alpha_5&-\alpha_6\end{pmatrix},\qquad
+b=(\alpha_3,0)^\top,\qquad c=(0,1)^\top ,
+\]
+and the output gain is $\alpha_7$. This plant matrix is Metzler and Hurwitz, and the DC gain is
+$\alpha_3\alpha_5\alpha_7/(\alpha_4\alpha_6)>0$. By~\cite[Lemma~2, Thm.~1]{WOS26}, every solution
+starting in $\Rp$ exists for all $t\ge0$ and is bounded. Hence $\omega(x_0)$ is nonempty, compact,
+connected and invariant for every $x_0\in\Rp$, and $\omega(x_0)\subset\Rp$.
+
+The Jacobian of $f$ is
+\[
+J(y)=\begin{pmatrix}
+-\alpha_2y_4&0&0&-\alpha_2y_1\\
+\alpha_3&-\alpha_4&0&0\\
+0&\alpha_5&-\alpha_6&0\\
+-\alpha_8y_4&0&\alpha_7&-\alpha_8y_1
+\end{pmatrix}.
+\]
+Since $f$ is quadratic and $J$ is affine in $y$, two exact identities hold for all $x,z\in\R^4$:
+\begin{align}
+f(x)-f(e) &= J\big(\tfrac12(x+e)\big)(x-e), \label{eq:secant}\\
+f(e+z) &= Az+g(z),\qquad A:=J(e),\quad g(z):=(-\alpha_2z_1z_4,\,0,\,0,\,-\alpha_8z_1z_4)^\top.
+\label{eq:taylor}
+\end{align}
+In particular $|g(z)|\le k|z|^2$ for some constant $k$; with the max-norm one may take
+$k=\alpha_2+\alpha_8$.
+
+\subsection{Sign variations}
+
+For $y\in\R^4\setminus\{0\}$:
+\begin{itemize}
+\item $\sm(y)$ is the number of sign changes in $(y_1,\dots,y_4)$ after deleting the zero entries;
+\item $\sP(y)$ is the maximal number of sign changes obtainable by replacing each zero entry with
+$\pm1$.
+\end{itemize}
+By convention $\sm(0)=0$ and $\sP(0)=3$. We use the sets
+\[
+\Pm:=\{y:\sm(y)\le1\},\qquad \Pp:=\{y:\sP(y)\le1\}.
+\]
+The following facts are classical~\cite{GK02,Pin10,WM21}. All of them are verified in our Lean
+development (Section~\ref{sec:lean}), and for completeness we prove them in
+Appendix~\ref{app:signs}.
+
+\begin{lemma}\label{lem:signs}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item $\sm(y)\le\sP(y)$, and $s^\pm(cy)=s^\pm(y)$ for every $c\ne0$.
+\item $\sm$ is lower semicontinuous and $\sP$ is upper semicontinuous. Hence $\{\sm\ge2\}$ and $\Pp$
+are open, $\Pm$ is closed, and $\Pp\subset\Pm$.
+\item (Duality.) Let $D=\mathrm{diag}(1,-1,1,-1)$. Then $\sm(Dy)+\sP(y)=3$ for all $y\in\R^4$.
+\item $\Pm$ contains no linear subspace of dimension $3$.
+\end{enumerate}
+\end{lemma}
+
+Part~(d) can also be deduced from~\cite[Prop.~1]{MWS25} applied to any oscillatory matrix. The
+proof in Appendix~\ref{app:signs} instead exhibits the explicit plane
+\[
+W=\{(a+b,\,-a,\,a-b,\,b):a,b\in\R\},\qquad W\setminus\{0\}\subset\{\sm\ge2\}.
+\]
+Any $3$-dimensional subspace meets $W$ nontrivially.
+
+\subsection{Strong 2-cooperativity}
+
+\begin{lemma}[\cite{WM21}; cf.\ {\cite[\S V]{MWS25}}]\label{lem:WM}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $x(t)$ be a solution of \eqref{eq:sys} in $\Rp$ and let $t_0\ge0$. Suppose
+$x(t_0)\ne e$ and $\sm(x(t_0)-e)\le1$. Then $\sP(x(t)-e)\le1$ for all $t>t_0$.
+\item For all $t>0$, $e^{tA}(\Pm\setminus\{0\})\subset\Pp$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:secant}, $z(t)=x(t)-e$ solves the linear time-varying system $\dot z=M(t)z$, where
+$M(t)=J(\tfrac12(x(t)+e))$. The matrix $M(t)$ depends continuously on $t$. For $y\in\Rp$, $J(y)$ has:
+\begin{itemize}
+\item positive subdiagonal entries $\alpha_3,\alpha_5,\alpha_7$;
+\item zeros at all positions $(i,j)$ with $|i-j|=2$, and at the superdiagonal positions;
+\item corner entries $J_{14}=-\alpha_2y_1\le0$ and $J_{41}=-\alpha_8y_4\le0$.
+\end{itemize}
+This is the sign pattern of~\cite[(6)]{MWS25}.
+
+For $M(t)$ the corner entry satisfies
+\[
+M_{14}(t)=-\tfrac12\alpha_2(x_1(t)+e_1)\le-\tfrac12\alpha_2e_1<0.
+\]
+Hence the cycle $1\to2\to3\to4\to1$ makes $M(t)$ irreducible for every $t$; this does not require
+$x_1(t)>0$. By~\cite{WM21}, the system $\dot z=M(t)z$ is strongly $2$-positive: its transition
+matrix maps $\Pm\setminus\{0\}$ into $\Pp$ for $t>t_0$.
+
+Part~(a) follows because $z(t)\ne0$ for all $t$, by uniqueness of solutions. Part~(b) is the
+constant-coefficient case $M\equiv A$.
+\end{proof}
+
+\subsection{The spectrum of \texorpdfstring{$A=J(e)$}{A=J(e)}}
+
+By~\cite[proof of Lemma~3]{MWS25}, the characteristic polynomial of $A$ is
+$s^4+\beta_3s^3+\beta_2s^2+\beta_1s+\beta_0$ with
+\begin{align*}
+\beta_3&=\alpha_4+\alpha_6+\alpha_2e_4+\alpha_8e_1,\\
+\beta_2&=\alpha_4\alpha_6+\alpha_2\alpha_4e_4+\alpha_2\alpha_6e_4+\alpha_4\alpha_8e_1+\alpha_6\alpha_8e_1,\\
+\beta_1&=\alpha_2\alpha_4\alpha_6e_4+\alpha_4\alpha_6\alpha_8e_1,\\
+\beta_0&=\alpha_2\alpha_3\alpha_5\alpha_7e_1 .
+\end{align*}
+All four coefficients are positive.
+
+Order the eigenvalues $\lambda_1,\dots,\lambda_4$ of $A$ so that
+$\Real\lambda_1\ge\Real\lambda_2\ge\Real\lambda_3\ge\Real\lambda_4$, with complex-conjugate
+eigenvalues adjacent.
+
+\begin{lemma}\label{lem:spec}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item $A$ has no real eigenvalue in $[0,\infty)$. In particular, if $\Real\lambda_1\ge0$, then
+$\lambda_{1,2}=u\pm i\nu$ with $u\ge0$ and $\nu\neq0$.
+\item $\Real\lambda_2>\Real\lambda_3$.
+\item $\Real\lambda_4\le\Real\lambda_3<0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) All $\beta_i>0$, so the characteristic polynomial is positive on $[0,\infty)$. If
+$\Real\lambda_1\ge0$, then $\lambda_1$ is therefore not real; its conjugate is an eigenvalue with the
+same real part, so by the ordering it is $\lambda_2$.
+
+(b) The second additive compound $A^{[2]}\in\R^{6\times6}$ is Metzler and
+irreducible~\cite[proof of Lemma~3]{MWS25}. That argument uses only the sign pattern of $A$, not any
+instability assumption. By the Perron--Frobenius theorem, the eigenvalue of $A^{[2]}$ with maximal
+real part is real and simple, and every other eigenvalue has strictly smaller real part.
+
+The eigenvalues of $A^{[2]}$, counted with multiplicity, are $\lambda_i+\lambda_j$ for $i<j$. Two of
+them are $\lambda_1+\lambda_2$ and $\lambda_1+\lambda_3$, and $\Real(\lambda_1+\lambda_2)$ is
+maximal. If $\Real\lambda_2=\Real\lambda_3$, these two would both have maximal real part,
+contradicting simplicity.
+
+(c) Suppose $\Real\lambda_3\ge0$. By~(a), $\lambda_3$ is not real. By~(b), its conjugate is not
+$\lambda_2$, so it is $\lambda_4$. Then $\Real\lambda_i\ge0$ for all $i$, and
+$\operatorname{tr}A=\sum\lambda_i$ has nonnegative real part. But $\operatorname{tr}A=-\beta_3<0$.
+\end{proof}
+
+Let $E_1$ and $E_3$ be the real generalized eigenspaces of $A$ for $\{\lambda_1,\lambda_2\}$ and
+$\{\lambda_3,\lambda_4\}$. Then:
+\begin{itemize}
+\item $\R^4=E_1\oplus E_3$, $\dim E_1=\dim E_3=2$, and both are $A$-invariant.
+\item Let $\pi_1,\pi_3$ be the corresponding spectral projections. They commute with $A$, and
+$\ker\pi_1=E_3$, $\ker\pi_3=E_1$.
+\end{itemize}
+Lemma~\ref{lem:spec}(b) and the Jordan form give exponential dominance in both time directions. For
+$p\in E_1$, $q\in E_3$ and nonzero $w_1\in E_1$, $w_3\in E_3$,
+\begin{equation}\label{eq:dom}
+\frac{|e^{TA}q|}{|e^{TA}w_1|}\to0,\qquad\frac{|e^{-TA}p|}{|e^{-TA}w_3|}\to0\qquad(T\to\infty).
+\end{equation}
+Indeed, for any $\epsilon>0$ both ratios are $O(e^{-(\Real\lambda_2-\Real\lambda_3-\epsilon)T})$.
+
+By Lemma~\ref{lem:spec}(c), $A|_{E_3}$ is Hurwitz. Hence there are an inner product
+$\langle\cdot,\cdot\rangle_P$ on $E_3$ and $\mu>0$ such that
+\begin{equation}\label{eq:lyap}
+\langle Aw,w\rangle_P\le-\mu|w|_P^2\qquad(w\in E_3).
+\end{equation}
+
+\section{Main results}\label{sec:results}
+
+Theorem~\ref{thm:main} was stated in the introduction. We also obtain the following consequences.
+Here ``stable'' means Lyapunov stable.
+
+\begin{corollary}\label{cor:main}
+Fix $\alpha\in(0,\infty)^8$.
+\begin{enumerate}[label=(\alph*)]
+\item For $x_0\in\Rp$, $x(t)\to e$ if and only if $e\in\omega(x_0)$.
+\item Suppose $e$ is not stable. Let $x_0\in\Rp$ and suppose that $x(t_0)\ne e$ and
+$\sm(x(t_0)-e)\le1$ for some $t_0\ge0$. Then $\omega(x_0)$ is a nonconstant periodic orbit.
+\item Suppose $e$ is not stable. Then the set $\{x_0\in\Rp:x(t)\to e\}$ is contained in a countable
+union of two-dimensional $C^1$ submanifolds of $\R^4$. In particular it has Lebesgue measure zero,
+and every other solution converges to a nonconstant periodic orbit.
+\end{enumerate}
+\end{corollary}
+
+Corollary~\ref{cor:main}(b) strengthens~\cite[Prop.~3]{MWS25} in three ways:
+\begin{itemize}
+\item the sign condition is needed only at some time $t_0$, not at $t=0$;
+\item boundedness is now automatic~\cite{WOS26};
+\item the non-hyperbolic unstable case $\Real\lambda_1=0$ is included.
+\end{itemize}
+When $e$ is asymptotically stable, $\{e\}$ and periodic orbits can both occur as $\omega$-limit sets
+(Section~\ref{sec:num}). Theorem~\ref{thm:main} says that nothing else can.
+
+\section{A spectral lemma for strongly positive linear flows}\label{sec:spectral}
+
+A \emph{cone} is a set $Q$ with $rQ\subset Q$ for all $r>0$. The first lemma is a coordinate-free
+form of~\cite[Lemma~2]{MWS25}.
+
+\begin{lemma}[Cone estimate]\label{lem:cone}
+Let $E,F$ be finite-dimensional normed spaces and $Q\subset E$ an open cone. Let $T:E\to F$ be linear
+with $\ker T\setminus\{0\}\subset Q$. Then there is $c>0$ such that $|Tx|\ge c|x|$ for all
+$x\notin Q$.
+\end{lemma}
+
+\begin{proof}
+The set $K=\{x:|x|=1\}\setminus Q$ is compact. If it is empty there is nothing to prove.
+
+Otherwise $|T\cdot|$ attains a minimum $c$ on $K$ at some $m$. Since $m\ne0$ and $m\notin Q$, we have
+$m\notin\ker T$, so $c>0$.
+
+Now let $x\notin Q$ with $x\ne0$. Then $x/|x|\notin Q$, because $Q$ is a cone. Hence $x/|x|\in K$
+and $|Tx|\ge c|x|$.
+\end{proof}
+
+The next lemma is the core of the paper. It holds in any finite-dimensional space.
+
+\begin{lemma}[Spectral lemma]\label{lem:S}
+Let $E$ be a finite-dimensional real normed space and $(\Phi_t)_{t\in\R}$ a one-parameter group of
+linear maps on $E$. Let $K\subset E$ be closed, with $cK\subset K$ for every $c\in\R$. Let
+$\Etop,\Ebot\subset E$ be subspaces with $\Etop\cap\Ebot=\{0\}$. Assume:
+\begin{enumerate}[label=(\roman*)]
+\item $\Phi_t(K\setminus\{0\})\subset\interior K$ for all $t>0$;
+\item $\Phi_t\Ebot=\Ebot$ for all $t$;
+\item (backward dominance) $|\Phi_{-T}p|/|\Phi_{-T}w|\to0$ as $T\to\infty$, for all $p\in\Etop$ and
+$0\ne w\in\Ebot$;
+\item $K$ contains no subspace of dimension greater than $\dim\Etop$.
+\end{enumerate}
+Then $\Ebot\cap K=\{0\}$.
+\end{lemma}
+
+\begin{proof}
+Suppose $0\ne w\in\Ebot\cap K$. Let $C=\Ebot\cap K$. Then $C$ is closed, $cC\subset C$ for every
+$c\in\R$, and, by (i) and (ii), $\Phi_tC\subset C$ for $t\ge0$. Write $S_1$ for the unit sphere of
+$E$.
+
+\emph{Step 1: a direction whose whole backward orbit stays in $C$.} For $n\in\mathbb N$ let
+\[
+D_n=\{u\in S_1:\Phi_{-n}u\in C\}.
+\]
+Each $D_n$ is compact. The sets are nested: if $u\in D_{n+1}$, then
+$\Phi_{-n}u=\Phi_1\Phi_{-(n+1)}u\in C$. Each is nonempty, since it contains
+$\Phi_nw/|\Phi_nw|$. By Cantor's intersection theorem there is $v\in\bigcap_nD_n$.
+
+Then $\Phi_{-T}v\in C$ for every $T\ge0$: choose an integer $n\ge T$ and write
+$\Phi_{-T}v=\Phi_{n-T}\Phi_{-n}v$. In particular $v=\Phi_0v\in\Ebot$, and $|v|=1$.
+
+\emph{Step 2: a uniform neighbourhood inside $\interior K$.} The set $\Sigma:=\Phi_1(C\cap S_1)$ is
+compact. By (i) it is contained in the open set $\interior K$. Hence there is $\delta>0$ such that
+the $\delta$-neighbourhood of $\Sigma$ lies in $\interior K$.
+
+\emph{Step 3: $p+cv\in K$ for all $p\in\Etop$ and $c\ne0$.} Put $N:=\|\Phi_1\|$. By (iii), choose
+$T\ge0$ with
+\[
+|\Phi_{-T}p|<\frac{\delta|c|}{N+1}\,|\Phi_{-T}v| .
+\]
+Let $\tilde u=\Phi_{-(T+1)}v\in C$ and $a=|\tilde u|>0$. Then $\sigma:=\Phi_1(\tilde u/a)\in\Sigma$
+and $\Phi_{-T}v=a\sigma$. Since $|\sigma|\le N$, we get $|\Phi_{-T}p|<\delta|c|a$.
+
+Therefore
+\[
+\Phi_{-T}(p+cv)=ca\Big(\sigma+(ca)^{-1}\Phi_{-T}p\Big)
+\]
+is a nonzero multiple of a point within $\delta$ of $\Sigma$. That point lies in $\interior K$, so
+$\Phi_{-T}(p+cv)\in K$. Applying $\Phi_T$ and using (i) gives $p+cv\in K$.
+
+\emph{Step 4: conclusion.} Since $K$ is closed, letting $c\to0$ in Step~3 shows $\Etop\oplus\R v\subset K$.
+Because $0\ne v\in\Ebot$ and $\Etop\cap\Ebot=\{0\}$, we have $v\notin\Etop$. So this subspace has
+dimension $\dim\Etop+1$, contradicting (iv).
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:S} needs no information about the eigenvalues inside $\Ebot$: real, complex or
+defective cases are treated alike. It does not need invariance of $\Etop$ either. The only spectral
+input is the backward dominance~(iii).
+\end{remark}
+
+\begin{corollary}\label{cor:S}
+For $A=J(e)$:
+\begin{enumerate}[label=(\alph*)]
+\item $E_1\setminus\{0\}\subset\Pp$;
+\item $E_3\setminus\{0\}\subset\{\sm\ge2\}=\R^4\setminus\Pm$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(b) Apply Lemma~\ref{lem:S} with
+\[
+\Phi_t=e^{tA},\quad K=\Pm,\quad\Etop=E_1,\quad\Ebot=E_3 .
+\]
+We check the hypotheses:
+\begin{itemize}
+\item $K$ is closed, and $cK\subset K$ for every $c\in\R$, by Lemma~\ref{lem:signs}(a,b);
+\item (i) holds by Lemma~\ref{lem:WM}(b) and $\Pp\subset\interior\Pm$ (Lemma~\ref{lem:signs}(b));
+\item (ii) holds because $E_3$ is $A$-invariant;
+\item (iii) is~\eqref{eq:dom};
+\item (iv) is Lemma~\ref{lem:signs}(d), since $\dim E_1=2$.
+\end{itemize}
+
+(a) Apply Lemma~\ref{lem:S} with
+\[
+\Phi_t=e^{-tA},\quad K'=D\Pm=\{y:\sP(y)\ge2\},\quad\Etop=E_3,\quad\Ebot=E_1 ;
+\]
+the description of $K'$ follows from Lemma~\ref{lem:signs}(c). We check the hypotheses:
+\begin{itemize}
+\item $K'$ is closed and invariant under all real scalings.
+\item $K'$ contains no $3$-dimensional subspace, since $D$ maps subspaces to subspaces.
+\item By duality, $\{\sm\ge2\}=D\Pp$, which is an open subset of $K'$. For~(i), let $t>0$ and
+$0\ne y\in K'$. If $e^{-tA}y\in\Pm$, then $y=e^{tA}e^{-tA}y\in\Pp$ by Lemma~\ref{lem:WM}(b), which
+contradicts $\sP(y)\ge2$. Hence $e^{-tA}y\in\{\sm\ge2\}\subset\interior K'$.
+\item (ii) holds because $E_1$ is $A$-invariant.
+\item (iii) for $\Phi_t=e^{-tA}$ is the forward dominance in~\eqref{eq:dom}.
+\end{itemize}
+Hence $E_1\cap K'=\{0\}$, which is~(a).
+\end{proof}
+
+\begin{remark}\label{rem:gap}
+Part~(a) appears as~\cite[Remark~2]{MWS25}, via~\cite{AMG19}, in the case where $\lambda_{1,2}$ are
+complex. Part~(b) is what the proof of~\cite[Prop.~3]{MWS25} needs.
+
+There, \cite[Cor.~1]{MWS25} is applied with $\mathcal V$ spanned by the third and fourth columns of
+$T^{-1}$, that is, with $\mathcal V=E_3$. That requires $E_3\setminus\{0\}\subset\{\sP\ge2\}$. This
+is not verified there, and it follows from Corollary~\ref{cor:S}(b).
+
+In~\cite[Example~2]{MWS25} one indeed has $\sm(v^3)=3$ and $\sm(v^4)=2$.
+\end{remark}
+
+Combining Corollary~\ref{cor:S} with Lemma~\ref{lem:cone} gives:
+
+\begin{corollary}\label{cor:quant}
+There are constants $c_1,c_3>0$ such that, for all $z\in\R^4$:
+\begin{enumerate}[label=(\alph*)]
+\item if $\sP(z)\ge2$, then $|\pi_3z|\ge c_3|z|$;
+\item if $\sm(z)\le1$, then $|\pi_1z|\ge c_1|z|$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Apply Lemma~\ref{lem:cone} with $Q=\Pp$, which is an open cone, and $T=\pi_3$. Here
+$\ker\pi_3=E_1$, and Corollary~\ref{cor:S}(a) gives $\ker\pi_3\setminus\{0\}\subset Q$.
+
+(b) Apply Lemma~\ref{lem:cone} with $Q=\{\sm\ge2\}$ and $T=\pi_1$. Here $\ker\pi_1=E_3$, and
+Corollary~\ref{cor:S}(b) gives $\ker\pi_1\setminus\{0\}\subset Q$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\subsection{Local structure at \texorpdfstring{$e$}{e}}
+
+The only part of the argument that relies on general invariant-manifold theory is collected in the
+next lemma.
+
+\begin{lemma}\label{lem:local}
+Suppose $e$ is not stable. Then:
+\begin{enumerate}[label=(\alph*)]
+\item $\{e\}$ is an isolated invariant set.
+\item There is a two-dimensional $C^1$ manifold $W^{ss}_{\mathrm{loc}}(e)$, tangent to $E_3$ at $e$,
+with the following property. If $r\ne e$ and $\varphi_t(r)\to e$, then $\varphi_t(r)\in
+W^{ss}_{\mathrm{loc}}(e)$ for all large $t$, and
+\begin{equation}\label{eq:tangent}
+\frac{|\pi_1(\varphi_t(r)-e)|}{|\varphi_t(r)-e|}\to0\qquad(t\to\infty).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $\Real\lambda_1<0$, then $e$ is asymptotically stable. Hence $\Real\lambda_1\ge0$, and by
+Lemma~\ref{lem:spec} we have $\lambda_{1,2}=u\pm i\nu$ with $u\ge0$, $\nu\ne0$, and
+$\Real\lambda_{3,4}<0$.
+
+\emph{Tangency implies \eqref{eq:tangent}.} Write
+$W^{ss}_{\mathrm{loc}}(e)=\{e+w+h(w):w\in E_3,\ |w|<\rho\}$, where $h:E_3\to E_1$ is $C^1$ with
+$h(0)=0$ and $Dh(0)=0$. For $z=w+h(w)$ we have $\pi_1z=h(w)$ and $|w|=|\pi_3z|\le\|\pi_3\|\,|z|$.
+Hence
+\[
+|\pi_1z|/|z|\le\|\pi_3\|\,|h(w)|/|w|\to0 .
+\]
+
+\emph{Case $u>0$.} Then $e$ is a hyperbolic saddle with unstable space $E_1$ and stable space $E_3$.
+Hyperbolic equilibria are isolated invariant sets. By the stable manifold theorem, the local stable
+manifold $W^s_{\mathrm{loc}}(e)$ is a two-dimensional $C^k$ manifold tangent to $E_3$. Every solution
+converging to $e$ eventually lies in it. Take $W^{ss}_{\mathrm{loc}}=W^s_{\mathrm{loc}}$.
+
+\emph{Case $u=0$.} Then $\lambda_{1,2}=\pm i\nu$ and $\Real\lambda_{3,4}<0$. Since $f$ is
+polynomial, for each $k$ there is a local $C^k$ center manifold $W^c$ tangent to
+$E_1$~\cite{Car81,Van89}. Write the reduced equation on $W^c$ as $\dot\xi=A|_{E_1}\xi+R(\xi)$ with
+$R(\xi)=O(|\xi|^2)$.
+
+By the reduction principle~\cite{Pli64,Car81}, $e$ is stable for \eqref{eq:sys} if and only if $0$
+is stable for the reduced equation. Hence $0$ is unstable for the reduced planar equation.
+
+In polar coordinates adapted to $A|_{E_1}$, $\dot\theta=\nu+O(|\xi|)$. So near $0$ the first-return
+map $P$ to a ray is defined, continuous and increasing, with $P(0)=0$. There are three
+possibilities:
+\begin{itemize}
+\item If fixed points of $P$ accumulate at $0$, there are periodic orbits around $0$ of arbitrarily
+small size. Each bounds an invariant disc, so $0$ is stable.
+\item If $P(\rho)<\rho$ on some $(0,\rho_1)$, then $0$ is stable.
+\item Otherwise $P(\rho)>\rho$ on some $(0,\rho_1)$.
+\end{itemize}
+Since $0$ is unstable, the third case holds, and $0$ is a repelling focus on $W^c$. Consequently:
+\begin{itemize}
+\item[($\alpha$)] no solution on $W^c$ other than $e$ converges to $e$ as $t\to\infty$;
+\item[($\beta$)] no solution on $W^c$ other than $e$ stays in a sufficiently small neighbourhood of
+$e$ for all $t\ge0$. Indeed, along such a solution the successive returns would increase to a fixed
+point of $P$ in $(0,\rho_1)$.
+\end{itemize}
+
+Every full orbit contained in a small neighbourhood of $e$ lies on $W^c$~\cite{Car81,Van89}, so (a)
+follows from ($\beta$).
+
+For (b), $A$ has no eigenvalues with positive real part. Hence every solution that remains near $e$
+for all $t\ge0$ converges exponentially to a solution $\xi(t)$ on $W^c$. This is the asymptotic-phase
+property, equivalently the invariant foliation of a neighbourhood of $e$ by strong stable
+fibres~\cite{Van89,HPS77}.
+
+If $\varphi_t(r)\to e$, then $\xi(t)\to e$, so $\xi\equiv e$ by ($\alpha$). Thus $\varphi_t(r)\to e$
+exponentially, at a rate exceeding every center rate. Hence $\varphi_t(r)$ eventually lies on the
+strong stable manifold $W^{ss}_{\mathrm{loc}}(e)$. This is a two-dimensional $C^k$ manifold tangent
+to $E_3$~\cite{HPS77}.
+\end{proof}
+
+\subsection{The two cases}
+
+Fix $x_0\in\Rp$ and write $x(t)=\varphi_t(x_0)$, $\omega=\omega(x_0)$. If $x_0=e$ there is nothing
+to prove, so assume $x_0\ne e$. Put $z(t)=x(t)-e$; then $z(t)\ne0$ for all $t$.
+
+If $e\notin\omega$, then the bounded solution $x(t)$ stays a positive distance from $e$ for large
+$t$. By~\cite[Prop.~2]{MWS25}, $\omega$ is a nonconstant periodic orbit.
+
+\emph{So assume from now on that $e\in\omega$.} Exactly one of the following holds:
+\begin{itemize}
+\item \textbf{Case I}: $\sm(z(t))\ge2$ for all $t\ge0$;
+\item \textbf{Case II}: $\sm(z(t_0))\le1$ for some $t_0\ge0$.
+\end{itemize}
+
+\paragraph{Case I: $x(t)\to e$.}
+Let $w=\pi_3z\in E_3$. Since $\pi_3$ commutes with $A$, \eqref{eq:taylor} gives
+\[
+\dot w=Aw+\pi_3g(z).
+\]
+In Case~I, $\sP(z)\ge\sm(z)\ge2$. By Corollary~\ref{cor:quant}(a) and equivalence of norms on $E_3$,
+$|z|\le C|w|_P$ for a constant $C$.
+
+Let $\upsilon(t)=|w(t)|_P^2$. By~\eqref{eq:lyap} and $|g(z)|\le k|z|^2$,
+\[
+\dot \upsilon=2\langle Aw,w\rangle_P+2\langle\pi_3g(z),w\rangle_P\le-2\mu \upsilon+K\upsilon^{3/2}
+\]
+for a constant $K$. Since $e\in\omega$, there is $t_1\ge0$ with $\upsilon(t_1)<\theta:=(\mu/K)^2$.
+While $\upsilon\le\theta$, we have $K\upsilon^{3/2}\le\mu \upsilon$, hence $\dot \upsilon\le-\mu \upsilon$.
+
+A continuity argument therefore gives $\upsilon(t)\le \upsilon(t_1)e^{-\mu(t-t_1)}$ for all $t\ge t_1$.
+Thus $|z(t)|\le C\upsilon(t)^{1/2}\to0$, and $\omega=\{e\}$.
+
+\paragraph{Case II: $\omega=\{e\}$.}
+By Lemma~\ref{lem:WM}(a), $z(t)\in\Pp\subset\Pm$ for all $t>t_0$. Since $\Pm$ is closed, $r-e\in\Pm$
+for every $r\in\omega$.
+
+Let $r\in\omega\setminus\{e\}$. Then $r\in\Rp$, and we may apply Lemma~\ref{lem:WM}(a) to the
+solution through $r$ with $t_0=0$. This gives
+\begin{equation}\label{eq:star}
+\varphi_t(r)-e\in\Pp\qquad\text{for all }t>0.
+\end{equation}
+Suppose, for contradiction, that $\omega\ne\{e\}$.
+
+\emph{(IIa) $e$ is stable.} Given $\varepsilon>0$, let $\delta>0$ be as in the definition of
+stability. Choose $t_1$ with $|x(t_1)-e|<\delta$. Then $|x(t)-e|<\varepsilon$ for all $t\ge t_1$, so
+$\omega\subset\bar B_\varepsilon(e)$. Since $\varepsilon$ was arbitrary, $\omega=\{e\}$, a
+contradiction.
+
+\emph{(IIb) $e$ is not stable.} By Lemma~\ref{lem:local}(a), $\{e\}$ is an isolated invariant set.
+Moreover $\{e\}\subsetneq\omega$ and $\omega$ is compact. By the Butler--McGehee
+lemma~\cite{FW84,BFW86,SW95,ST11}, there is $r\in\omega\setminus\{e\}$ with $\varphi_t(r)\to e$.
+
+By Lemma~\ref{lem:local}(b), the ratio $|\pi_1(\varphi_t(r)-e)|/|\varphi_t(r)-e|$ tends to $0$. So
+for large $t$ it is smaller than $c_1$. By Corollary~\ref{cor:quant}(b) this forces
+$\sm(\varphi_t(r)-e)\ge2$, that is, $\varphi_t(r)-e\notin\Pm\supset\Pp$. This contradicts
+\eqref{eq:star}.
+
+In all cases, $e\in\omega$ implies $\omega=\{e\}$. This proves Theorem~\ref{thm:main}.\qed
+
+\section{Consequences and remarks}\label{sec:remarks}
+
+\subsection{Proof of Corollary~\ref{cor:main}}
+
+(a) This is immediate from Theorem~\ref{thm:main}: if $e\in\omega(x_0)$, then $\omega(x_0)=\{e\}$.
+
+(b) By Theorem~\ref{thm:main}, either $\omega(x_0)$ is a nonconstant periodic orbit or $x(t)\to e$.
+Suppose $x(t)\to e$. Apply Lemma~\ref{lem:local}(b) with $r=x(t_0)$ and then
+Corollary~\ref{cor:quant}(b): for large $t$, $\sm(x(t)-e)\ge2$. But Lemma~\ref{lem:WM}(a) gives
+$x(t)-e\in\Pp$ for all $t>t_0$, a contradiction.
+
+(c) By Lemma~\ref{lem:local}(b),
+\[
+\{x_0:x(t)\to e\}=\bigcup_{n\in\mathbb N}\varphi_n^{-1}\big(W^{ss}_{\mathrm{loc}}(e)\big).
+\]
+Each $\varphi_n$ is a $C^1$ diffeomorphism onto its (open) image, so each set in the union is a
+two-dimensional $C^1$ submanifold. The rest follows from Theorem~\ref{thm:main}.\qed
+
+\subsection{Cyclic coordinates and the Mallet-Paret--Smith theory}\label{sec:cyclic}
+
+System~\eqref{eq:sys} is not of cyclic feedback form, because $\dot x_1$ depends on $x_4$ and
+$\dot x_4$ depends on $x_1$. For this reason the theory of Mallet-Paret and Smith~\cite{MPS90} for
+monotone cyclic feedback systems was not used in~\cite{MWS25}.
+
+The linear change of variables
+\[
+y:=\alpha_8x_1-\alpha_2x_4
+\]
+cancels the bilinear term in $\alpha_8\dot x_1-\alpha_2\dot x_4$. With $x_4=(\alpha_8x_1-y)/\alpha_2$
+the system becomes
+\begin{equation}\label{eq:cyclic}
+\dot x_1=\alpha_1-\alpha_8x_1^2+x_1y,\quad \dot x_2=\alpha_3x_1-\alpha_4x_2,\quad
+\dot x_3=\alpha_5x_2-\alpha_6x_3,\quad \dot y=\alpha_1\alpha_8-\alpha_2\alpha_7x_3 .
+\end{equation}
+This is a cyclic system $y\to x_1\to x_2\to x_3\to y$. Each variable is driven only by itself and its
+predecessor. The feedback signs are
+\[
+\frac{\partial\dot x_1}{\partial y}=x_1,\quad \frac{\partial\dot x_2}{\partial x_1}=\alpha_3,\quad
+\frac{\partial\dot x_3}{\partial x_2}=\alpha_5,\quad
+\frac{\partial\dot y}{\partial x_3}=-\alpha_2\alpha_7 .
+\]
+On the convex open set $\{x_1>0\}$ these are $(+,+,+,-)$, so \eqref{eq:cyclic} is a monotone cyclic
+\emph{negative} feedback system there.
+
+Every solution in $\Rp$ enters $\{x_1>0\}$ immediately. Its $\omega$-limit set lies there too: on a
+bounded solution, $x_1$ is eventually bounded below by a positive constant, because
+$\dot x_1\ge\alpha_1/2$ whenever $x_1\le\alpha_1/(2\alpha_2\sup_t x_4)$. Hence the Poincar\'e--Bendixson
+theorem of~\cite{MPS90} applies. Either $\omega(x_0)$ is a nonconstant periodic orbit, or every point
+of $\omega(x_0)$ has its $\alpha$- and $\omega$-limit sets in the equilibrium set. Since $e$ is the
+only equilibrium, in the latter case $\omega(x_0)$ consists of $e$ together with orbits homoclinic to
+$e$.
+
+This gives an independent route to~\cite[Prop.~2]{MWS25}, with a slightly stronger conclusion: it
+already excludes chaotic $\omega$-limit sets containing $e$. It does \emph{not} by itself exclude
+homoclinic loops, so it does not make Theorem~\ref{thm:main} trivial. Excluding loops requires the
+same two ingredients as our proof:
+\begin{enumerate}[label=(\roman*)]
+\item The position of $E_1$ and $E_3$ relative to the sign-variation cones. This is
+Corollary~\ref{cor:S}, or its analogue for the cyclic discrete Lyapunov function $N$ of~\cite{MPS90}.
+\item The local analysis of Lemma~\ref{lem:local}. It guarantees that an orbit converging to $e$ in
+forward time does so tangentially to $E_3$, and one converging in backward time does so tangentially
+to $E_1$, also in the non-hyperbolic case.
+\end{enumerate}
+Granting these, a homoclinic loop would leave $e$ tangentially to $E_1$ and return tangentially to
+$E_3$. That is incompatible with the monotonicity of $N$ (or of $\sm$, $\sP$ in our setting).
+In this sense, the MPS route can replace the Butler--McGehee step and~\cite[Prop.~2]{MWS25}, but not
+Sections~\ref{sec:spectral} and~\ref{sec:proof}.
+
+\section{Numerical illustrations}\label{sec:num}
+
+The following experiments are not used in any proof. The scripts accompany the paper.
+
+\paragraph{Corollary~\ref{cor:S}.}
+We drew $400$ parameter vectors with $\log\alpha_i$ independent and uniform on $[-2.5,2.5]$. For
+each, we computed $E_1$ and $E_3$ in $60$-digit arithmetic and swept $360$ directions in each
+eigenspace. In no case did a direction in $E_1$ have $\sP\ge2$, or a direction in $E_3$ have
+$\sm\le1$.
+
+A double-precision sweep over wider ranges reported apparent violations. Every one we inspected was a
+rounding artifact: matrices with condition numbers up to about $10^6$, and eigenvector entries of
+size about $10^{-10}$.
+
+\paragraph{Both Hopf types occur.}
+Along random one-parameter paths we located $429$ Hopf points, where $\Real\lambda_{1,2}=0$. The first
+Lyapunov coefficient $\ell_1$~\cite{Kuz04} was positive (subcritical) at $223$ of them and negative
+(supercritical) at $206$.
+
+A subcritical example is
+\[
+\alpha\approx(0.740,\,14.99,\,0.477,\,0.190,\,1.363,\,0.857,\,3.475,\,17.21),\qquad \ell_1\approx+0.014 .
+\]
+At these rounded values, $\max\Real\lambda_i\approx-9\cdot10^{-5}$, and solutions starting near $e$
+converge to $e$ slowly. Meanwhile solutions from $x_0=0$, or from far away, remain on a sustained oscillation
+of amplitude about $0.9$ in the max-norm. The same holds after reducing $\alpha_1$ by $0.2\%$, with
+amplitude about $0.7$. This is bistability between $\{e\}$ and a large periodic orbit, consistent
+with Theorem~\ref{thm:main}.
+
+At the Hopf point itself, $e$ is a weakly repelling non-hyperbolic focus. This is exactly the
+situation handled by the case $u=0$ of Lemma~\ref{lem:local}.
+
+\section{Formal verification in Lean}\label{sec:lean}
+
+We formalized the argument in Lean~4~\cite{MU21} with Mathlib~\cite{Mathlib20}. We used Lean
+version~4.37.1 and the matching Mathlib tag. The development consists of about $1{,}200$ lines in
+four files. The main theorem reads:
+\begin{verbatim}
+theorem Antithetic.omega_dichotomy (C : CitedFacts P S) {p : V4}
+    (hp : p ∈ Orth) :
+    omega S p = {eqm P} ∨ IsPeriodicOrbit S (omega S p)
+\end{verbatim}
+Here \texttt{P} packages the eight positive parameters, \texttt{S} is a forward semiflow of
+\eqref{eq:sys} on the orthant, and \texttt{omega} is the usual $\omega$-limit set. The hypothesis
+\texttt{C : CitedFacts P S} is a structure whose fields are the literature results listed in
+Table~\ref{tab:cited}. They enter as ordinary hypotheses, not as axioms.
+
+Lean's \verb|#print axioms| reports that the theorem depends only on \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. These are the standard axioms of Lean's logic. No
+\texttt{sorry} and no \texttt{native\_decide} are used.
+
+\paragraph{Machine-checked.}
+\begin{itemize}
+\item Lemma~\ref{lem:signs}. The finite sign-pattern facts are checked by kernel-verified decision
+procedures. Part~(d) is proved via the explicit plane $W$.
+\item Lemmas~\ref{lem:cone} and~\ref{lem:S}, Corollary~\ref{cor:S} and Corollary~\ref{cor:quant}.
+\item The algebra of \eqref{eq:sys}:
+\begin{itemize}
+\item formula~\eqref{eq:e} and uniqueness of the equilibrium in $\R^4$;
+\item the identities~\eqref{eq:secant} and~\eqref{eq:taylor} and the bound on $g$;
+\item the sign pattern and irreducibility of the secant matrix on $\Rp$;
+\item the cyclic identity behind~\eqref{eq:cyclic}.
+\end{itemize}
+\item Case~I, including the differential inequality and the comparison argument.
+\item Case~II, given the cited facts.
+\item The assembly of Theorem~\ref{thm:main}.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.66\textwidth}@{}}
+\toprule
+Field of \texttt{CitedFacts} & Content and source\\
+\midrule
+\texttt{wm} & Lemma~\ref{lem:WM}(a) for solutions of \eqref{eq:sys}~\cite{WM21}. The sign pattern and
+irreducibility of the secant matrix are proved in Lean.\\
+\texttt{$\Phi$}, \texttt{$\Phi$\_wm} & The flow $e^{tA}$ and Lemma~\ref{lem:WM}(b).\\
+\texttt{E1}, \texttt{E3}, \texttt{domB}, \texttt{domF} & The spectral splitting and the dominance
+\eqref{eq:dom}. These follow from Lemma~\ref{lem:spec}(b), whose proof uses Perron--Frobenius for
+$A^{[2]}$~\cite{MWS25}.\\
+\texttt{M}, \texttt{lyap} & The Lyapunov form \eqref{eq:lyap} on $E_3$, from
+Lemma~\ref{lem:spec}(c).\\
+\texttt{localStructure} & Lemma~\ref{lem:local}(b) combined with the Butler--McGehee lemma.\\
+\texttt{prop2} & \cite[Prop.~2]{MWS25} together with boundedness~\cite[Thm.~1]{WOS26}.\\
+\bottomrule
+\end{tabular}
+\caption{Results used as hypotheses in the Lean development. A separate structure,
+\texttt{Semiflow}, records existence of the forward flow on $\Rp$~\cite[Lemma~2]{WOS26}.}
+\label{tab:cited}
+\end{table}
+
+Every field of \texttt{CitedFacts} is a true statement about the actual system, so the hypotheses are
+not vacuous. The fields not formalized are general spectral theory of nonsymmetric matrices and
+invariant-manifold theory (stable, center and strong stable manifolds; the reduction principle).
+Neither is currently available in Mathlib in the required form.
+% TODO: add repository URL for the Lean sources.
+
+\section{Conclusion}
+
+Combining strong $2$-cooperativity~\cite{WM21,MWS25}, boundedness~\cite{WOS26}, and a spectral lemma
+for strongly positive linear flows, we have shown that the four-dimensional antithetic integral
+feedback system has the simplest possible asymptotic behavior. Every solution converges either to
+the equilibrium or to a nonconstant periodic orbit.
+
+Lemma~\ref{lem:S} is stated for general finite-dimensional strongly positive linear flows, and the
+other ingredients are structural. We therefore expect the argument to extend to antithetic
+controllers around higher-dimensional plants, whenever strong $2$-cooperativity holds there.
+
+% TODO: acknowledgments and AI-use disclosure as required by the venue.
+
+\appendix
+\section{Proof of Lemma~\ref{lem:signs}}\label{app:signs}
+
+(a) The inequality $\sm(y)\le\sP(y)$ holds because $\sm(y)$ is the number of sign changes of any
+filling of the zeros of $y$ that copies a neighbouring nonzero sign. Scaling by $c\ne0$ preserves
+zero entries and either preserves all signs or flips all of them.
+
+(b) If $y^k\to y$, the nonzero entries of $y$ eventually keep their signs in $y^k$. This gives
+$\sm(y)\le\liminf\sm(y^k)$ and $\limsup\sP(y^k)\le\sP(y)$~\cite[Ch.~3]{Pin10}. The rest follows, with
+$\Pp\subset\Pm$ by~(a).
+
+(c) For a vector $v$ without zero entries, each of the three adjacent pairs is a sign change in
+exactly one of $v$ and $Dv$. Hence $\sm(Dv)=3-\sm(v)$.
+
+For general $y$, $\sm(y)$ is the minimum and $\sP(y)$ the maximum of $\sm$ over all fillings of the
+zero entries. The map $D$ is a bijection between fillings of $y$ and fillings of $Dy$. Therefore
+\[
+\sm(Dy)=\min_\tau\sm(Dy_\tau)=3-\max_\tau\sm(y_\tau)=3-\sP(y).
+\]
+For $y=0$ this agrees with the conventions $\sm(0)=0$ and $\sP(0)=3$.
+
+(d) Let $v=(a+b,-a,a-b,b)$ with $(a,b)\neq(0,0)$. We claim $\sm(v)\ge2$. Since $\sm(-v)=\sm(v)$,
+we may assume $a\ge0$.
+\begin{itemize}
+\item If $a=0$, then $v=(b,0,-b,b)$ with $b\ne0$, and $\sm(v)=2$.
+\item If $b=0$, then $v=(a,-a,a,0)$, and $\sm(v)=2$.
+\item If $a>0$ and $b>0$, the entries $v_1>0$, $v_2<0$, $v_4>0$ already give two sign changes.
+\item If $a>0$ and $b<0$, the entries $v_2<0$, $v_3>0$, $v_4<0$ do.
+\end{itemize}
+Here we use that deleting entries cannot increase $\sm$.
+
+The vectors $v$ form the kernel of the rank-$2$ map
+\[
+\ell(x)=(x_1+x_2-x_4,\ x_3+x_2+x_4).
+\]
+If $S$ is a $3$-dimensional subspace, then $\ell|_S$ has a nontrivial kernel. So $S$ contains some
+$v\ne0$ with $\sm(v)\ge2$, that is, $S\not\subset\Pm$.\qed
+
+\begin{thebibliography}{99}
+
+\bibitem{AMG19}
+R.~Alseidi, M.~Margaliot, and J.~Garloff,
+On the spectral properties of nonsingular matrices that are strictly sign-regular for some order
+with applications to totally positive discrete-time systems,
+\emph{J. Math. Anal. Appl.} 474 (2019) 524--543.
+
+\bibitem{BGK16}
+C.~Briat, A.~Gupta, and M.~Khammash,
+Antithetic integral feedback ensures robust perfect adaptation in noisy biomolecular networks,
+\emph{Cell Systems} 2 (2016) 15--26.
+
+\bibitem{BFW86}
+G.~Butler, H.~I.~Freedman, and P.~Waltman,
+Uniformly persistent systems,
+\emph{Proc. Amer. Math. Soc.} 96 (1986) 425--430.
+
+\bibitem{Car81}
+J.~Carr,
+\emph{Applications of Centre Manifold Theory},
+Applied Mathematical Sciences 35, Springer, New York, 1981.
+
+\bibitem{FW84}
+H.~I.~Freedman and P.~Waltman,
+Persistence in models of three interacting predator--prey populations,
+\emph{Math. Biosci.} 68 (1984) 213--231.
+
+\bibitem{GK02}
+F.~R.~Gantmacher and M.~G.~Krein,
+\emph{Oscillation Matrices and Kernels and Small Vibrations of Mechanical Systems},
+AMS Chelsea, Providence, RI, 2002.
+
+\bibitem{HPS77}
+M.~W.~Hirsch, C.~C.~Pugh, and M.~Shub,
+\emph{Invariant Manifolds},
+Lecture Notes in Mathematics 583, Springer, Berlin, 1977.
+
+\bibitem{Kuz04}
+Yu.~A.~Kuznetsov,
+\emph{Elements of Applied Bifurcation Theory}, 3rd ed.,
+Applied Mathematical Sciences 112, Springer, New York, 2004.
+
+\bibitem{MPS90}
+J.~Mallet-Paret and H.~L.~Smith,
+The Poincar\'e--Bendixson theorem for monotone cyclic feedback systems,
+\emph{J. Dynam. Differential Equations} 2 (1990) 367--421.
+
+\bibitem{MWS25}
+M.~Margaliot, C.~Wu, and E.~D.~Sontag,
+Compact attractors of an antithetic integral feedback system have a simple structure,
+in: \emph{Proc. 64th IEEE Conf. Decision and Control}, Rio de Janeiro, 2025, pp.~2880--2885.
+
+\bibitem{Mathlib20}
+The mathlib Community,
+The Lean mathematical library,
+in: \emph{Proc. 9th ACM SIGPLAN Int. Conf. Certified Programs and Proofs (CPP 2020)}, 2020,
+pp.~367--381.
+
+\bibitem{MU21}
+L.~de~Moura and S.~Ullrich,
+The Lean~4 theorem prover and programming language,
+in: \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer, 2021,
+pp.~625--635.
+
+\bibitem{Pin10}
+A.~Pinkus,
+\emph{Totally Positive Matrices},
+Cambridge University Press, Cambridge, 2010.
+
+\bibitem{Pli64}
+V.~A.~Pliss,
+A reduction principle in the theory of stability of motion,
+\emph{Izv. Akad. Nauk SSSR Ser. Mat.} 28 (1964) 1297--1324.
+
+\bibitem{SW95}
+H.~L.~Smith and P.~Waltman,
+\emph{The Theory of the Chemostat: Dynamics of Microbial Competition},
+Cambridge University Press, Cambridge, 1995.
+
+\bibitem{ST11}
+H.~L.~Smith and H.~R.~Thieme,
+\emph{Dynamical Systems and Population Persistence},
+Graduate Studies in Mathematics 118, Amer. Math. Soc., Providence, RI, 2011.
+
+\bibitem{Van89}
+A.~Vanderbauwhede,
+Centre manifolds, normal forms and elementary bifurcations,
+\emph{Dynamics Reported} 2 (1989) 89--169.
+
+\bibitem{WOS26}
+M.~K.~Wafi, A.~C.~B.~de~Oliveira, and E.~D.~Sontag,
+Boundedness of solutions in feedback systems with antithetic controllers,
+\emph{Systems Control Lett.} (2026) 106650.
+
+\bibitem{WM21}
+E.~Weiss and M.~Margaliot,
+A generalization of linear positive systems with applications to nonlinear systems: invariant sets
+and the Poincar\'e--Bendixson property,
+\emph{Automatica} 123 (2021) 109358.
+
+\end{thebibliography}
+
+\end{document}
