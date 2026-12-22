@@ -50,7 +50,8 @@ integral feedback system is the equilibrium or a periodic orbit}
 \maketitle
 
 \begin{abstract}
-We study the four-dimensional nonlinear system obtained by closing an antithetic integral
+  \noindent
+  We study the four-dimensional nonlinear system obtained by closing an antithetic integral
 controller around a two-dimensional linear plant. It has a unique equilibrium $e$ and, depending on
 the parameters, periodic orbits. Two recent results bear on its global behavior: every solution is
 bounded, and every $\omega$-limit set that does not contain $e$ is a periodic orbit. Together, they leave
@@ -59,18 +60,21 @@ periodic orbit: for example, a homoclinic loop, a chain of such loops, or a more
 We show that this cannot happen. For every choice of the positive parameters, every $\omega$-limit
 set in the nonnegative orthant is either $\{e\}$ or a nonconstant periodic orbit.
 
+\noindent
 The new ingredient is a spectral lemma for strongly $2$-positive linear flows. It locates the two
 generalized eigenspaces of the Jacobian $J(e)$ relative to the sign-variation cones. The eigenspace
 of the two leading eigenvalues lies in $P^2_+$. The eigenspace of the other two lies in the open set
 where the vector has at least two sign changes. The second inclusion also supplies a step used,
 without proof, in an earlier result on the existence of periodic orbits.
 
+\noindent
 As consequences:
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \item If $e$ is not Lyapunov stable, every solution such that $x(t)-e$ has at most one sign change
 at some time converges to a periodic orbit.
 \item If $e$ is not Lyapunov stable, the solutions converging to $e$ form a set of measure zero.
 \end{itemize}
+\noindent
 The part of the argument specific to this paper has been checked in the Lean~4 proof assistant with
 the Mathlib library, relative to an explicit list of results quoted from the literature.
 \end{abstract}
@@ -482,7 +486,7 @@ complex. Part~(b) is what the proof of~\cite[Prop.~3]{MWS25} needs.
 
 There, \cite[Cor.~1]{MWS25} is applied with $\mathcal V$ spanned by the third and fourth columns of
 $T^{-1}$, that is, with $\mathcal V=E_3$. That requires $E_3\setminus\{0\}\subset\{\sP\ge2\}$. This
-inclusion was not verified in~\cite{MWS25}; it follows from Corollary~\ref{cor:S}(b).
+is not verified there, and it follows from Corollary~\ref{cor:S}(b).
 
 In~\cite[Example~2]{MWS25} one indeed has $\sm(v^3)=3$ and $\sm(v^4)=2$.
 \end{remark}
@@ -711,8 +715,10 @@ Sections~\ref{sec:spectral} and~\ref{sec:proof}.
 
 \section{Numerical illustrations}\label{sec:num}
 
-The following experiments are not used in any proof. The scripts are available at
-\url{https://github.com/sontaglab/antithetic-omega}.
+The following experiments are not used in any proof. The scripts
+accompany the paper; see
+
+\textbf{https://github.com/sontaglab/antithetic-omega}
 
 \paragraph{Corollary~\ref{cor:S}.}
 We drew $400$ parameter vectors with $\log\alpha_i$ independent and uniform on $[-2.5,2.5]$. For
@@ -807,7 +813,7 @@ not vacuous. The fields not formalized are general spectral theory of nonsymmetr
 invariant-manifold theory (stable, center and strong stable manifolds; the reduction principle).
 Neither is currently available in Mathlib in the required form.
 
-The Lean sources are available at \url{https://github.com/sontaglab/antithetic-omega}.
+Repo is \textbf{https://github.com/sontaglab/antithetic-omega}
 
 \section{Conclusion}
 
@@ -820,12 +826,11 @@ Lemma~\ref{lem:S} is stated for general finite-dimensional strongly positive lin
 other ingredients are structural. We therefore expect the argument to extend to antithetic
 controllers around higher-dimensional plants, whenever strong $2$-cooperativity holds there.
 
-\section*{Acknowledgements}
+\subsection{Acknowledgements}
 
-The mathematical argument, the text, the Lean formalization and the numerical
-experiments in this paper were produced by Claude Opus 5.5 (Anthropic), using
-Claude Code, in conversation with the author. The author is responsible for the
-contents.
+This document, including the writing and generation of LEAN code, were
+done by Claude Code Opus 5.5 Extra, in conversation with the
+author. The author is responsible for the contents.
 
 \appendix
 \section{Proof of Lemma~\ref{lem:signs}}\label{app:signs}
