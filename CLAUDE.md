@@ -23,9 +23,9 @@ and numerics. This file summarizes the state of the work so that a new session c
     whether or not ê is hyperbolic. Other pages cited: Lemma 3.10 (p. 395, nonhyperbolic case
     on pp. 398–399), Theorem 4.1(a) (p. 408), Remarks 4.1–4.2 (p. 409), Proposition 1.1
     (p. 373), Theorem 2.6 (p. 378).
-- Second proof, for n = 2 only (Sections 4 to 7): the original argument via strong
-  2-cooperativity and the spectral lemma (Lemma 5.2, Corollary 5.4). This is the proof that
-  `lean/` formalizes; the first proof is not formalized.
+- Second proof, for n = 2 only (Sections 4 to 6; its consequences are in Section 7): the
+  original argument via strong 2-cooperativity and the spectral lemma (Lemma 5.2,
+  Corollary 5.4). This is the proof that `lean/` formalizes; the first proof is not formalized.
 - Khammash's note ("Equilibria, periodic orbits, and tori in antithetic integral feedback",
   manuscript, December 22, 2026) was written after a preliminary version of this note was sent
   to him. The paper credits it with simplifying the boundedness criterion, giving a simple proof
