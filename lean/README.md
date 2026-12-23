@@ -1,6 +1,6 @@
 # AntitheticOmega — Lean 4 verification of the ω-limit dichotomy
 
-This is a Lean 4 + Mathlib formalization of the argument in `../notes/omega_limit_dichotomy.md` and the paper in `../paper/`. The argument concerns the 4-dimensional antithetic system
+This is a Lean 4 + Mathlib formalization of the argument in `../notes/omega_limit_dichotomy.md`, which is the second proof in the paper in `../paper/` (Sections 4 to 6 there). The paper's first proof, via the Poincaré–Bendixson theorem of Mallet-Paret and Smith, covers cascades of any length and is not formalized here. The argument concerns the 4-dimensional antithetic system
 
 ```
 ẋ₁ = α₁ − α₂ x₁ x₄,   ẋ₂ = α₃ x₁ − α₄ x₂,   ẋ₃ = α₅ x₂ − α₆ x₃,   ẋ₄ = α₇ x₃ − α₈ x₁ x₄

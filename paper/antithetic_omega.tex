@@ -7,6 +7,8 @@
 
 
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathptmx}
+\usepackage{microtype}
 \usepackage{mathtools}
 \usepackage{booktabs}
 \usepackage{enumitem}
@@ -26,6 +28,7 @@
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\Rp}{\mathbb{R}^4_{+}}
+\newcommand{\Rpn}{\mathbb{R}^{n+2}_{+}}
 \newcommand{\sm}{s^{-}}
 \newcommand{\sP}{s^{+}}
 \newcommand{\Pm}{P^2_{-}}
@@ -36,8 +39,8 @@
 \DeclareMathOperator{\interior}{int}
 \DeclareMathOperator{\spn}{span}
 
-\title{Every $\omega$-limit set of the four-dimensional antithetic\\
-integral feedback system is the equilibrium or a periodic orbit}
+\title{Every $\omega$-limit set of antithetic integral feedback\\
+around a linear cascade is the equilibrium or a periodic orbit}
 
 \author{Eduardo D. Sontag\\
   Northeastern University%
@@ -51,72 +54,126 @@ integral feedback system is the equilibrium or a periodic orbit}
 
 \begin{abstract}
   \noindent
-  We study the four-dimensional nonlinear system obtained by closing an antithetic integral
-controller around a two-dimensional linear plant. It has a unique equilibrium $e$ and, depending on
-the parameters, periodic orbits. Two recent results bear on its global behavior: every solution is
-bounded, and every $\omega$-limit set that does not contain $e$ is a periodic orbit. Together, they leave
-open the possibility of an $\omega$-limit set that contains $e$ but is neither $\{e\}$ nor a
-periodic orbit: for example, a homoclinic loop, a chain of such loops, or a more complicated invariant set.
-We show that this cannot happen. For every choice of the positive parameters, every $\omega$-limit
-set in the nonnegative orthant is either $\{e\}$ or a nonconstant periodic orbit.
+We study the nonlinear system obtained by closing an antithetic integral controller around a cascade
+of $n$ stable first-order linear stages whose last stage is measured. It has a unique equilibrium $e$
+and, depending on the parameters, periodic orbits. We show that for every $n\ge1$ and every choice of
+the positive parameters, every $\omega$-limit set in the nonnegative orthant is either $\{e\}$ or a
+nonconstant periodic orbit. In particular, no $\omega$-limit set is a homoclinic loop, a chain of such
+loops, or a more complicated invariant set containing $e$. For the four-dimensional case $n=2$, two
+earlier results had shown that every solution is bounded and that every $\omega$-limit set not
+containing $e$ is a periodic orbit, which left exactly these possibilities open.
 
 \noindent
-The new ingredient is a spectral lemma for strongly $2$-positive linear flows. It locates the two
-generalized eigenspaces of the Jacobian $J(e)$ relative to the sign-variation cones. The eigenspace
-of the two leading eigenvalues lies in $P^2_+$. The eigenspace of the other two lies in the open set
-where the vector has at least two sign changes. The second inclusion also supplies a step used,
-without proof, in an earlier result on the existence of periodic orbits.
+The proof is short. A linear change of variables, which replaces one controller species by a
+weighted difference of the two, puts the closed loop in the form of a monotone cyclic feedback system
+with negative feedback. The Poincar\'e--Bendixson theorem of Mallet-Paret and Smith for such systems
+then applies. The only one of its alternatives that allows homoclinic orbits requires a sign
+condition on the Jacobian determinant at the equilibria involved, and this condition fails at $e$ for
+every $n$ and every choice of the parameters, whether or not $e$ is hyperbolic.
 
 \noindent
-As consequences:
+For $n=2$ we also give a second proof, based on strong $2$-cooperativity. Its new ingredient is a
+spectral lemma for strongly $2$-positive linear flows. It locates the two generalized eigenspaces of
+the Jacobian $J(e)$ relative to the sign-variation cones. The eigenspace of the two leading
+eigenvalues lies in $P^2_+$. The eigenspace of the other two lies in the open set where the vector has
+at least two sign changes. The second inclusion also supplies a step used, without proof, in an
+earlier result on the existence of periodic orbits.
+
+\noindent
+As consequences of the second proof, for $n=2$:
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \item If $e$ is not Lyapunov stable, every solution such that $x(t)-e$ has at most one sign change
 at some time converges to a periodic orbit.
 \item If $e$ is not Lyapunov stable, the solutions converging to $e$ form a set of measure zero.
 \end{itemize}
 \noindent
-The part of the argument specific to this paper has been checked in the Lean~4 proof assistant with
-the Mathlib library, relative to an explicit list of results quoted from the literature.
+The part of the second proof specific to this paper has been checked in the Lean~4 proof assistant
+with the Mathlib library, relative to an explicit list of results quoted from the literature.
 \end{abstract}
 
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 
 Antithetic integral feedback, introduced by Briat, Gupta and Khammash~\cite{BGK16}, has become a
-standard architecture for robust perfect adaptation in synthetic biology. The simplest closed loop
-couples the controller species $x_1,x_4$ to a two-dimensional linear plant $x_2,x_3$:
+standard architecture for robust perfect adaptation in synthetic biology. We consider the closed loop
+in which the controller species $x_1$ and $x_{n+2}$ act on a cascade of $n\ge1$ stable first-order
+linear stages $x_2,\dots,x_{n+1}$ whose last stage is measured:
+\begin{equation}\label{eq:casc}
+\begin{aligned}
+\dot x_1&=\alpha_1-\alpha_2x_1x_{n+2},\\
+\dot x_{j+1}&=k_jx_j-d_jx_{j+1}\qquad(1\le j\le n),\\
+\dot x_{n+2}&=\alpha_7x_{n+1}-\alpha_8x_1x_{n+2},
+\end{aligned}
+\end{equation}
+with all constants positive. The species $x_1$ is produced at a constant rate and is the input of
+the cascade, $x_{n+2}$ is produced in proportion to the measured output $x_{n+1}$, and the two
+annihilate each other. The system is considered on the closed nonnegative orthant $\Rpn$, which is
+forward invariant. For $n=2$, writing $(k_1,d_1,k_2,d_2)=(\alpha_3,\alpha_4,\alpha_5,\alpha_6)$, it is
+the four-dimensional system
 \begin{equation}\label{eq:sys}
 \begin{aligned}
 \dot x_1 &= \alpha_1-\alpha_2x_1x_4, &\qquad \dot x_2 &= \alpha_3x_1-\alpha_4x_2,\\
 \dot x_3 &= \alpha_5x_2-\alpha_6x_3, &\qquad \dot x_4 &= \alpha_7x_3-\alpha_8x_1x_4,
 \end{aligned}
 \end{equation}
-with all $\alpha_i>0$. The system is considered on the closed nonnegative orthant $\Rp$, which is
-forward invariant.
+on $\Rp$, the simplest closed loop of this kind.
 
-System~\eqref{eq:sys} has a unique equilibrium $e\in\interior\Rp$. Depending on the parameters,
-$e$ can lose stability through a Hopf bifurcation~\cite{BGK16}. Two recent papers have clarified
-its global dynamics:
+System~\eqref{eq:casc} has a unique equilibrium $e\in\interior\Rpn$. Depending on the parameters,
+$e$ can lose stability through a Hopf bifurcation~\cite{BGK16}. For the four-dimensional
+system~\eqref{eq:sys}, two recent papers have clarified the global dynamics:
 \begin{itemize}
 \item Margaliot, Wu and Sontag~\cite{MWS25} showed that \eqref{eq:sys} is strongly
 $2$-cooperative in the sense of Weiss and Margaliot~\cite{WM21}. Consequently every bounded solution
 whose $\omega$-limit set does not contain $e$ converges to a periodic orbit~\cite[Prop.~2]{MWS25}.
 \item Wafi, de Oliveira and Sontag~\cite{WOS26} showed that every solution of \eqref{eq:sys} in
-$\Rp$ is bounded~\cite[Thm.~1]{WOS26}.
+$\Rp$ is bounded~\cite[Thm.~1]{WOS26}. Their result covers general positive linear plants, and in
+particular~\eqref{eq:casc} for every $n$.
 \end{itemize}
-Combining the two, every $\omega$-limit set either contains $e$ or is a periodic orbit. That still
-allows an $\omega$-limit set that contains $e$ together with other points. Examples are a homoclinic
-loop, several loops, or a chaotic invariant set accumulating on $e$.
+Combining the two, every $\omega$-limit set of~\eqref{eq:sys} either contains $e$ or is a periodic
+orbit. That still allows an $\omega$-limit set that contains $e$ together with other points. Examples
+are a homoclinic loop, several loops, or a chaotic invariant set accumulating on $e$.
 
-Our main result rules this out.
+Our main result rules this out, for cascades of any length.
 
 \begin{theorem}\label{thm:main}
-For every $\alpha\in(0,\infty)^8$ and every $x_0\in\Rp$, the $\omega$-limit set $\omega(x_0)$ is
-either $\{e\}$ or a nonconstant periodic orbit.
+For every $n\ge1$, every choice of the positive constants in~\eqref{eq:casc}, and every
+$x_0\in\Rpn$, the $\omega$-limit set $\omega(x_0)$ is either $\{e\}$ or a nonconstant periodic orbit.
 \end{theorem}
 
-The proof uses the theory of strongly $2$-cooperative systems, as in~\cite{MWS25}. Its key new
-ingredient is a spectral lemma (Lemma~\ref{lem:S} and Corollary~\ref{cor:S}). It describes where the
-two generalized eigenspaces of $J(e)$ lie relative to the cones
+\paragraph{The proof via cyclic coordinates.}
+The proof in Sections~\ref{sec:prelim} and~\ref{sec:mps} is short. The linear change of variables
+\[
+L:=\alpha_8x_1-\alpha_2x_{n+2},
+\]
+a weighted difference of the two controller species, cancels the bilinear terms in $\dot L$. In the
+coordinates $(L,x_1,\dots,x_{n+1})$, system~\eqref{eq:casc} becomes a monotone cyclic feedback system
+with negative feedback, in the sense of Mallet-Paret and Smith~\cite{MPS90}, on the open set where
+$x_1>0$. Every solution eventually enters, and remains in, a compact subset of that set, so the
+Poincar\'e--Bendixson theorem of~\cite{MPS90} applies to it. That theorem allows three kinds of
+$\omega$-limit sets: an equilibrium, a nonconstant periodic orbit, or a set of equilibria together
+with orbits connecting them. In the third case, however, it also requires that $\Delta\det(-Df)\ge0$
+at each of the equilibria involved, where $\Delta=-1$ is the sign of the feedback loop. At $e$ one has
+\[
+\det\bigl(-Df(e)\bigr)=\alpha_2\alpha_7\,e_1\prod_{j=1}^nk_j>0
+\]
+for every $n$ and every choice of the parameters, so the third alternative cannot occur. No
+assumption on the spectrum of $Df(e)$ is needed, because the theorem of~\cite{MPS90} covers
+nonhyperbolic equilibria as well.
+
+\paragraph{History of this note.}
+A preliminary version of this note treated only the four-dimensional system~\eqref{eq:sys}. It
+contained the cyclic coordinates only in a remark, where the theorem of~\cite{MPS90} was quoted
+without its determinant condition; this led to the incorrect statement that it does not exclude
+homoclinic loops. The proof given in that version, based on strong $2$-cooperativity, is kept below as
+a second proof for $n=2$. After the preliminary version was sent to him, Khammash wrote a
+note~\cite{Kha26} that simplified the boundedness criterion, provided a simple proof in the case
+$n>2$, and presented a counterexample to generalizations to other positive linear systems.
+
+\paragraph{A second proof for \texorpdfstring{$n=2$}{n=2}.}
+Sections~\ref{sec:prelim2} to~\ref{sec:remarks} give a second proof of Theorem~\ref{thm:main} for
+$n=2$, independent of~\cite{MPS90}. It uses the theory of strongly $2$-cooperative systems, as
+in~\cite{MWS25}. Its key ingredient is a spectral lemma (Lemma~\ref{lem:S} and
+Corollary~\ref{cor:S}). It describes where the two generalized eigenspaces of $J(e)$ lie relative to
+the cones
 \[
 P^2_-=\{\sm\le1\},\qquad P^2_+=\{\sP\le1\}.
 \]
@@ -127,7 +184,413 @@ pair. Then:
 \item $E_3\setminus\{0\}\subset\{\sm\ge2\}$.
 \end{itemize}
 The second inclusion is new. It is also the fact needed in the proof of~\cite[Prop.~3]{MWS25}, where
-it is used without proof (Remark~\ref{rem:gap}).
+it is used without proof (Remark~\ref{rem:gap}). The second proof also yields
+Corollary~\ref{cor:main}, and its part specific to this paper has been checked in the Lean~4 proof
+assistant (Section~\ref{sec:lean}).
+
+The paper is organized as follows:
+\begin{itemize}
+\item Section~\ref{sec:prelim} collects the facts about~\eqref{eq:casc} used by the first proof: the
+equilibrium, boundedness, and the cyclic coordinates.
+\item Section~\ref{sec:mps} recalls the theorem of Mallet-Paret and Smith and proves
+Theorem~\ref{thm:main}.
+\item Sections~\ref{sec:prelim2} to~\ref{sec:remarks} give the second proof for $n=2$: preliminaries
+(Section~\ref{sec:prelim2}), the spectral lemma (Section~\ref{sec:spectral}), the proof
+(Section~\ref{sec:proof}), and further consequences (Section~\ref{sec:remarks}).
+\item Section~\ref{sec:num} reports numerical experiments for $n=2$.
+\item Section~\ref{sec:lean} describes the Lean formalization of the second proof.
+\end{itemize}
+
+We remark that some geometric intuition regarding why strongly
+$2$-cooperative systems behave like planar ones can be found
+in~\cite{Son26}.
+
+\section{The system, boundedness, and cyclic coordinates}\label{sec:prelim}
+
+\subsection{The equilibrium}\label{sec:eq}
+
+Write~\eqref{eq:casc} as $\dot x=f(x)$ and let $\varphi_t$ denote its (local) flow. The unique
+equilibrium of~\eqref{eq:casc} in $\R^{n+2}$ is the point $e$ with
+\begin{gather}
+e_{n+1}=\frac{\alpha_1\alpha_8}{\alpha_2\alpha_7},\qquad
+e_1=e_{n+1}\prod_{j=1}^n\frac{d_j}{k_j},\qquad
+e_{n+2}=\frac{\alpha_1}{\alpha_2e_1},\notag\\
+e_{j+1}=e_1\prod_{i=1}^{j}\frac{k_i}{d_i}\qquad(1\le j\le n).\label{eq:egen}
+\end{gather}
+Indeed, at an equilibrium $\alpha_2x_1x_{n+2}=\alpha_1$, so $x_1\ne0$. The plant equations give
+$x_{j+1}=(k_j/d_j)x_j$, and the last equation gives
+$\alpha_7x_{n+1}=\alpha_8x_1x_{n+2}=\alpha_1\alpha_8/\alpha_2$, so $x_{n+1}=e_{n+1}$; the other
+coordinates follow. All coordinates of $e$ are positive, and $\alpha_2e_1e_{n+2}=\alpha_1$. For $n=2$,
+\eqref{eq:egen} is the formula~\eqref{eq:e} below.
+
+\subsection{Boundedness}\label{sec:bounded}
+
+The plant is $X:=(x_2,\dots,x_{n+1})^\top$, with
+\[
+\dot X=A_{\mathrm{p}}X+bx_1,\qquad x_{n+1}=c^\top X,
+\]
+where $A_{\mathrm{p}}$ has diagonal entries $-d_1,\dots,-d_n$, subdiagonal entries $k_2,\dots,k_n$ and
+zeros elsewhere. The input and output vectors are $b=(k_1,0,\dots,0)^\top$ and
+$c=(0,\dots,0,1)^\top$, and the output gain is $\alpha_7$. For $n=2$,
+\[
+A_{\mathrm{p}}=\begin{pmatrix}-\alpha_4&0\\\alpha_5&-\alpha_6\end{pmatrix},\qquad
+b=(\alpha_3,0)^\top,\qquad c=(0,1)^\top .
+\]
+The plant matrix is Metzler and Hurwitz, $b,c\ge0$, and
+\[
+G:=c^\top(-A_{\mathrm{p}})^{-1}b=\prod_{j=1}^n\frac{k_j}{d_j}>0,
+\]
+so the DC gain $\alpha_7G$ is positive. Thus~\eqref{eq:casc} is a special case of the system
+in~\cite{WOS26}, and by~\cite[Lemma~2, Thm.~1]{WOS26} every solution starting in $\Rpn$ exists for all
+$t\ge0$ and is bounded. Hence $\omega(x_0)$ is nonempty, compact, connected and invariant for every
+$x_0\in\Rpn$, and $\omega(x_0)\subset\Rpn$.
+
+The cyclic coordinates require, in addition, that $x_1$ be eventually bounded away from $0$. For
+completeness we include a short proof of both facts. The argument that bounds $x_1$ through the
+controller difference $L$ of Section~\ref{sec:cyclic} is the one of
+Khammash~\cite[Section~2.1]{Kha26}, and the auxiliary function used to bound $x_{n+2}$ is that
+of~\cite{WOS26}. The proof uses only that $A_{\mathrm{p}}$ is Metzler and Hurwitz, that $b,c\ge0$,
+and that $G>0$.
+
+\begin{proposition}\label{prop:bounded}
+Let $p\in\Rpn$. The solution $x(t)$ of~\eqref{eq:casc} with $x(0)=p$ remains in $\Rpn$, is defined
+for all $t\ge0$, and is bounded. Moreover, there exist $t_1\ge0$ and $\underline{x}_1>0$ such that
+$x_1(t)\ge\underline{x}_1$ for all $t\ge t_1$.
+\end{proposition}
+
+\begin{proof}
+\emph{Positivity and existence.} On the boundary faces of $\Rpn$ the vector field points into $\Rpn$
+or is tangent to it: $\dot x_1=\alpha_1>0$ where $x_1=0$, $\dot x_{j+1}=k_jx_j\ge0$ where
+$x_{j+1}=0$, and $\dot x_{n+2}=\alpha_7x_{n+1}\ge0$ where $x_{n+2}=0$. Since the vector field is
+polynomial, $\Rpn$ is forward invariant. Moreover $\dot x_1\le\alpha_1$, so
+$0\le x_1(t)\le x_1(0)+\alpha_1t$. By variation of constants this bounds $X$ on bounded time
+intervals, and then $x_{n+2}$, since $\dot x_{n+2}\le\alpha_7x_{n+1}$. Hence no solution escapes in
+finite time.
+
+\emph{A lower bound on the output.} Let $h(s):=c^\top e^{A_{\mathrm{p}}s}b$. Since $A_{\mathrm{p}}$
+is Metzler, $e^{A_{\mathrm{p}}s}\ge0$ entrywise for $s\ge0$, so $h\ge0$, and
+$\int_0^\infty h(s)\,ds=G>0$. Fix $T>0$ with $m_T:=\int_0^Th(s)\,ds>0$. Since $\dot x_1\le\alpha_1$,
+we have $x_1(t-s)\ge x_1(t)-\alpha_1s$ for $0\le s\le t$. For $t\ge T$, variation of constants over
+$[t-T,t]$ and positivity give
+\begin{equation}\label{eq:window}
+x_{n+1}(t)=c^\top e^{A_{\mathrm{p}}T}X(t-T)+\int_0^Th(s)\,x_1(t-s)\,ds
+\;\ge\;\int_0^Th(s)\bigl(x_1(t)-\alpha_1s\bigr)\,ds\;\ge\;m_T\bigl(x_1(t)-\alpha_1T\bigr),
+\end{equation}
+where the last step uses $\int_0^Ts\,h(s)\,ds\le T\,m_T$. Since $h\ge0$, the lower bound for
+$x_1(t-s)$ may be used under the integral even where $x_1(t)-\alpha_1s<0$.
+
+\emph{The controller difference.} Let $L:=\alpha_8x_1-\alpha_2x_{n+2}$. The bilinear terms cancel and
+\begin{equation}\label{eq:Ldot}
+\dot L=\alpha_1\alpha_8-\alpha_2\alpha_7x_{n+1}=\alpha_2\alpha_7\,(e_{n+1}-x_{n+1}).
+\end{equation}
+Since $x_{n+2}\ge0$, we have $L\le\alpha_8x_1$.
+
+\emph{A bound on $L$.} For $t\ge T$, \eqref{eq:window} and $x_1\ge L/\alpha_8$ give
+\[
+\dot L\le\alpha_2\alpha_7\bigl(e_{n+1}+\alpha_1Tm_T-m_Tx_1\bigr)
+\le\frac{\alpha_2\alpha_7m_T}{\alpha_8}\,(M_1-L),\qquad
+M_1:=\alpha_8\Bigl(\alpha_1T+\frac{e_{n+1}}{m_T}\Bigr).
+\]
+On $[0,T]$ we have $L\le\alpha_8x_1\le\alpha_8(x_1(0)+\alpha_1T)$. Let
+$M:=\alpha_8\bigl(\alpha_1T+\max\{x_1(0),\,e_{n+1}/m_T\}\bigr)$, so that $M\ge M_1$ and $L\le M$ on
+$[0,T]$. If $L(t)>M$ for some $t>T$, let $t_0:=\sup\{s\in[T,t]:L(s)\le M\}$. Then $L(t_0)=M$ and
+$L>M\ge M_1$ on $(t_0,t]$, so $\dot L<0$ there and $L(t)<L(t_0)$, a contradiction. Hence $L\le M$ on
+$[0,\infty)$.
+
+\emph{A bound on $x_1$.} Substituting $\alpha_2x_{n+2}=\alpha_8x_1-L$ into the equation for $x_1$
+gives
+\begin{equation}\label{eq:x1dot}
+\dot x_1=\alpha_1+x_1L-\alpha_8x_1^2\le\alpha_1+Mx_1-\alpha_8x_1^2,
+\end{equation}
+using $x_1\ge0$. The right-hand side is negative for
+$x_1>\bar x_1:=\bigl(M+\sqrt{M^2+4\alpha_1\alpha_8}\,\bigr)/(2\alpha_8)$, and
+$\bar x_1>M/\alpha_8\ge x_1(0)$. The same last-crossing argument gives $x_1\le\bar x_1$ on
+$[0,\infty)$.
+
+\emph{A bound on $X$.} The input $x_1$ is bounded and $A_{\mathrm{p}}$ is Hurwitz, so $X$ is
+bounded.
+
+\emph{A bound on $x_{n+2}$.} Let $r:=\alpha_7c^\top(-A_{\mathrm{p}})^{-1}$, a nonnegative row vector,
+and $W:=x_{n+2}+rX$. Since $rA_{\mathrm{p}}=-\alpha_7c^\top$ and $rb=\alpha_7G$,
+\[
+\dot W=\alpha_7x_{n+1}-\alpha_8x_1x_{n+2}-\alpha_7c^\top X+\alpha_7Gx_1
+=x_1\,(\alpha_7G-\alpha_8x_{n+2}).
+\]
+Let $H:=\sup_{t\ge0}rX(t)<\infty$. Whenever $W(t)\ge H+\alpha_7G/\alpha_8$ we have
+$x_{n+2}(t)=W(t)-rX(t)\ge\alpha_7G/\alpha_8$, hence $\dot W(t)\le0$. Therefore
+$W(t)\le\max\{W(0),\,H+\alpha_7G/\alpha_8\}$ for all $t\ge0$, and $x_{n+2}\le W$ because $rX\ge0$.
+
+\emph{A lower bound on $x_1$.} Let $V:=1+\sup_{t\ge0}x_{n+2}(t)$. Then
+$\dot x_1\ge\alpha_1-\alpha_2Vx_1$, so
+$x_1(t)\ge\frac{\alpha_1}{\alpha_2V}\bigl(1-e^{-\alpha_2Vt}\bigr)$. With $t_1:=1/(\alpha_2V)$ and
+$\underline{x}_1:=(1-e^{-1})\,\alpha_1/(\alpha_2V)$ we get $x_1(t)\ge\underline{x}_1$ for all
+$t\ge t_1$.
+\end{proof}
+
+\subsection{Cyclic coordinates}\label{sec:cyclic}
+
+System~\eqref{eq:casc} is not of cyclic feedback form, because $\dot x_1$ depends on $x_{n+2}$ and
+$\dot x_{n+2}$ depends on $x_1$. The controller difference $L$ removes the extra link.
+
+\begin{lemma}\label{lem:change}
+Let $\Phi:\R^{n+2}\to\R^{n+2}$ be the linear isomorphism
+$\Phi(x_1,\dots,x_{n+2}):=(L,x_1,\dots,x_{n+1})$, where $L=\alpha_8x_1-\alpha_2x_{n+2}$; its inverse is
+given by $x_{n+2}=(\alpha_8x_1-L)/\alpha_2$. Then $\Phi$ maps solutions of~\eqref{eq:casc} to
+solutions of
+\begin{equation}\label{eq:cyclic}
+\begin{aligned}
+\dot L&=\alpha_1\alpha_8-\alpha_2\alpha_7x_{n+1},\\
+\dot x_1&=\alpha_1-\alpha_8x_1^2+x_1L,\\
+\dot x_{j+1}&=k_jx_j-d_jx_{j+1}\qquad(1\le j\le n),
+\end{aligned}
+\end{equation}
+and $\Phi^{-1}$ maps solutions of~\eqref{eq:cyclic} to solutions of~\eqref{eq:casc}. The set
+$\Phi(\Rpn)=\{(L,x_1,\dots,x_{n+1}):x_1,\dots,x_{n+1}\ge0,\ L\le\alpha_8x_1\}$ is forward invariant
+for~\eqref{eq:cyclic}.
+\end{lemma}
+
+\begin{proof}
+We have
+$\dot L=\alpha_8\dot x_1-\alpha_2\dot x_{n+2}
+=\alpha_1\alpha_8-\alpha_2\alpha_8x_1x_{n+2}-\alpha_2\alpha_7x_{n+1}+\alpha_2\alpha_8x_1x_{n+2}$,
+which is the first equation. The second is~\eqref{eq:x1dot}, and the plant equations are unchanged.
+Since $\Phi$ is linear and invertible, it maps solutions to solutions in both directions, and forward
+invariance of $\Phi(\Rpn)$ follows from that of $\Rpn$.
+\end{proof}
+
+System~\eqref{eq:cyclic} is a cyclic system $L\to x_1\to x_2\to\cdots\to x_{n+1}\to L$. Each variable
+is driven only by itself and its predecessor. The feedback signs are
+\[
+\frac{\partial\dot x_1}{\partial L}=x_1,\qquad
+\frac{\partial\dot x_{j+1}}{\partial x_j}=k_j\quad(1\le j\le n),\qquad
+\frac{\partial\dot L}{\partial x_{n+1}}=-\alpha_2\alpha_7 .
+\]
+On the open set $\{x_1>0\}$ all of them are positive except the last, so~\eqref{eq:cyclic} is a
+monotone cyclic \emph{negative} feedback system there. The precise statement is
+Lemma~\ref{lem:cyclic} below.
+
+\section{Proof of Theorem~\ref{thm:main} via the theorem of Mallet-Paret and Smith}\label{sec:mps}
+
+\subsection{Monotone cyclic feedback systems}
+
+We recall the class of systems treated in~\cite{MPS90}. Mallet-Paret and Smith index coordinates by
+superscripts, and we follow them in this section.
+
+\begin{definition}[{\cite[pp.~367--368]{MPS90}}]\label{def:mcfs}
+Let $O\subset\R^m$ be a nonempty open set. A system
+\[
+\dot x^i=f^i(x^i,x^{i-1}),\qquad i=1,\dots,m,
+\]
+with indices taken modulo $m$ (so $x^0$ means $x^m$), is a \emph{monotone cyclic feedback system} on
+$O$ if:
+\begin{enumerate}[label=(\alph*)]
+\item for each $i$, the projection $O^i$ of $O$ onto the $(x^i,x^{i-1})$-plane is convex, and
+$f^i\in C^1(O^i)$;
+\item there are $\delta^i\in\{-1,+1\}$ such that
+$\delta^i\,\partial f^i(x^i,x^{i-1})/\partial x^{i-1}>0$ for all $(x^i,x^{i-1})\in O^i$ and
+$1\le i\le m$.
+\end{enumerate}
+The product $\Delta:=\delta^1\delta^2\cdots\delta^m$ is the sign of the loop; $\Delta=-1$ means
+negative feedback.
+\end{definition}
+
+Convexity of the projections is what allows the difference of two solutions to satisfy a linear
+cyclic system whose coupling coefficients have the signs $\delta^i$: one averages the partial
+derivatives along the segment that joins the two solutions. This is the starting point of the
+theory in~\cite{MPS90}.
+
+\begin{lemma}\label{lem:cyclic}
+Let $m:=n+2$ and write~\eqref{eq:cyclic} as $\dot\xi=F(\xi)$, with coordinates $x^1:=L$ and
+$x^i:=x_{i-1}$ for $2\le i\le m$. Let $O:=\R\times(0,\infty)\times\R^n$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item System~\eqref{eq:cyclic} is a monotone cyclic feedback system on $O$ with $\delta^1=-1$ and
+$\delta^i=+1$ for $2\le i\le m$, so $\Delta=-1$.
+\item The only equilibrium of~\eqref{eq:cyclic} in $\R^m$ is
+$\hat e:=\Phi(e)=(L^*,e_1,\dots,e_{n+1})$, where $L^*:=\alpha_8e_1-\alpha_2e_{n+2}$.
+\item The characteristic polynomial of $DF(\hat e)$ is
+\[
+\det\bigl(sI-DF(\hat e)\bigr)
+=s\,\bigl(s+\alpha_8e_1+\alpha_2e_{n+2}\bigr)\prod_{j=1}^n(s+d_j)
++\alpha_2\alpha_7\,e_1\prod_{j=1}^nk_j .
+\]
+In particular $\det\bigl(-DF(\hat e)\bigr)=\alpha_2\alpha_7\,e_1\prod_{j=1}^nk_j>0$, and hence
+$\Delta\det\bigl(-DF(\hat e)\bigr)<0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) In these coordinates,
+\[
+F^1(x^1,x^m)=\alpha_1\alpha_8-\alpha_2\alpha_7x^m,\qquad
+F^2(x^2,x^1)=\alpha_1-\alpha_8(x^2)^2+x^2x^1,
+\]
+and $F^{j+2}(x^{j+2},x^{j+1})=k_jx^{j+1}-d_jx^{j+2}$ for $1\le j\le n$. Each $F^i$ depends only on
+$x^i$ and $x^{i-1}$; the function $F^1$ does not depend on $x^1$ at all, which is allowed. The
+projections are $O^1=\R^2$ (the $(L,x_{n+1})$-plane), $O^2=(0,\infty)\times\R$ (the
+$(x_1,L)$-plane), $O^3=\R\times(0,\infty)$ (the $(x_2,x_1)$-plane), and $O^{j+2}=\R^2$ for
+$2\le j\le n$. All are convex, and every $F^i$ is a polynomial. Finally,
+$\partial F^1/\partial x^m=-\alpha_2\alpha_7<0$, $\partial F^2/\partial x^1=x^2=x_1>0$ on $O^2$, and
+$\partial F^{j+2}/\partial x^{j+1}=k_j>0$ for $1\le j\le n$.
+
+(b) At an equilibrium, $F^1=0$ forces $x_{n+1}=e_{n+1}$. Then $F^{j+2}=0$ gives
+$x_j=(d_j/k_j)\,x_{j+1}$, so $x_j=e_j$ for $j=n,n-1,\dots,1$. Since $e_1\ne0$, $F^2=0$ gives
+$L=\alpha_8e_1-\alpha_1/e_1=\alpha_8e_1-\alpha_2e_{n+2}$, because $\alpha_2e_1e_{n+2}=\alpha_1$.
+
+(c) Let $J_{\mathrm c}:=DF(\hat e)$. Its diagonal entries are $0$,
+$\partial F^2/\partial x^2=L^*-2\alpha_8e_1=-(\alpha_8e_1+\alpha_2e_{n+2})$, and
+$-d_1,\dots,-d_n$. Its only nonzero off-diagonal entries are $(J_{\mathrm c})_{1m}=-\alpha_2\alpha_7$,
+$(J_{\mathrm c})_{21}=e_1$ and $(J_{\mathrm c})_{j+2,j+1}=k_j$ for $1\le j\le n$. In the expansion
+of $\det(sI-J_{\mathrm c})$ only two permutations contribute: the identity, and the $m$-cycle
+$i\mapsto i-1$, whose sign is $(-1)^{m-1}=(-1)^{n+1}$. Indeed, a permutation that uses one of the
+off-diagonal entries must use all $m$ of them. The product of the corresponding entries of
+$sI-J_{\mathrm c}$ is
+$(\alpha_2\alpha_7)(-e_1)\prod_j(-k_j)=(-1)^{n+1}\alpha_2\alpha_7e_1\prod_jk_j$. This gives the
+formula, and setting $s=0$ gives $\det(-J_{\mathrm c})$.
+\end{proof}
+
+For $\xi_0\in O$ we write $\gamma^+(\xi_0)$ for the forward orbit, and $\alpha(\cdot)$,
+$\omega(\cdot)$ for the usual limit sets. The part of the Main Theorem of~\cite{MPS90} that we need
+reads as follows.
+
+\begin{theorem}[{Mallet-Paret and Smith~\cite[Main Theorem~(a), p.~369]{MPS90}}]\label{thm:mps}
+Let $x(t)$ be a solution of a monotone cyclic feedback system on $O$ with $x(0)=x_0$, and suppose
+that $\gamma^+(x_0)$ is bounded, with closure contained in $O$. Then $\omega(x_0)$ is one of the
+following:
+\begin{enumerate}[label=(\roman*)]
+\item an equilibrium;
+\item a nonconstant periodic orbit;
+\item a set $E\cup H$, where each $y_0\in E$ is an equilibrium at which
+\[
+\Delta\det\bigl(-Df(y_0)\bigr)\ge0,
+\]
+and where $H$ is a set of orbits homoclinic to, or heteroclinic between, points of $E$; that is,
+if $y_0\in H$, then $\alpha(y_0)=\{z_0\}$ and $\omega(y_0)=\{w_0\}$ for some $z_0,w_0\in E$.
+\end{enumerate}
+\end{theorem}
+
+In~(iii), Mallet-Paret and Smith also state a property of the number of eigenvalues with positive
+real part at the points of $E$, which we do not need.
+
+\begin{remark}\label{rem:where}
+For orientation, here is where the relevant statements appear in~\cite{MPS90}.
+\begin{enumerate}[label=(\alph*)]
+\item The determinant condition in~(iii) comes from~\cite[Lemma~3.10, p.~395]{MPS90}: if an
+equilibrium $p_0\in\omega(x_0)$ satisfies $\Delta\det(-Df(p_0))<0$, then $\omega(x_0)=\{p_0\}$. The
+proof treats nonhyperbolic $p_0$ explicitly (pp.~398--399).
+\item For systems with a single equilibrium $x_*$, \cite[Theorem~4.1(a), p.~408]{MPS90} states that
+alternative~(iii) cannot occur if $\Delta\det(-Df(x_*))<0$. By~\cite[Remark~4.1, p.~409]{MPS90},
+this inequality is equivalent to
+\[
+\Delta\Bigl[\,\prod_{i=1}^m\Bigl(-\frac{\partial f^i}{\partial x^i}\Bigr)
+-\prod_{i=1}^m\frac{\partial f^i}{\partial x^{i-1}}\Bigr]_{x=x_*}<0,
+\]
+which clearly holds when $\Delta=-1$ and $\partial f^i/\partial x^i\le0$ at $x_*$ for every $i$.
+The diagonal entries of $DF(\hat e)$ are $0$, $-(\alpha_8e_1+\alpha_2e_{n+2})$ and
+$-d_1,\dots,-d_n$, so the conclusion of Lemma~\ref{lem:cyclic}(c) can also be read off in this way.
+\end{enumerate}
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:main}}\label{sec:mpsproof}
+
+Fix $n\ge1$ and the constants, let $p\in\Rpn$, and let $x(t)=\varphi_t(p)$.
+
+\emph{Step 1: a tail inside $O$.} By Proposition~\ref{prop:bounded}, $x(t)$ is defined for all
+$t\ge0$ and bounded, and $x_1(t)\ge\underline{x}_1>0$ for $t\ge t_1$. Let $q:=x(t_1)$. The forward
+orbit of $q$ is bounded and lies in the closed set $\{x_1\ge\underline{x}_1\}$, and so does its
+closure. Since $\Phi$ is a linear isomorphism that does not change the coordinate $x_1$, the forward
+orbit of $\xi_0:=\Phi(q)$ under~\eqref{eq:cyclic} has compact closure contained in $O$. Of course
+$\omega(p)=\omega(q)$.
+
+\emph{Step 2: the Mallet-Paret--Smith alternative.} By Lemma~\ref{lem:cyclic}(a),
+Theorem~\ref{thm:mps} applies to $\xi_0$. Suppose that $\omega(\xi_0)$ falls under
+alternative~(iii). The set $E$ is not empty: $\omega(\xi_0)$ is not empty, and every orbit in $H$ has
+its limit sets in $E$. Moreover $E\subset\omega(\xi_0)\subset O$ consists of equilibria, so
+$E=\{\hat e\}$ by Lemma~\ref{lem:cyclic}(b). But~(iii) requires $\Delta\det(-DF(\hat e))\ge0$, which
+contradicts Lemma~\ref{lem:cyclic}(c). Hence $\omega(\xi_0)$ is either $\{\hat e\}$ or a nonconstant
+periodic orbit.
+
+\emph{Step 3: back to the original coordinates.} Since $\Phi$ conjugates the flows
+of~\eqref{eq:casc} and~\eqref{eq:cyclic}, we have $\omega(q)=\Phi^{-1}(\omega(\xi_0))$, periodic
+orbits correspond to periodic orbits, and $\Phi^{-1}(\hat e)=e$. Hence $\omega(p)$ is either $\{e\}$
+or a nonconstant periodic orbit.\qed
+
+In particular, $x(t)\to e$ if and only if $e\in\omega(p)$: a nonconstant periodic orbit contains no
+equilibrium, and a bounded forward orbit whose $\omega$-limit set is a single point converges to that
+point. Nothing in the argument depends on $n$, on the values of the parameters, or on the spectrum
+of $J(e)$; the non-hyperbolic (Hopf) case needs no separate treatment. For bounded solutions
+of~\eqref{eq:sys}, the theorem of~\cite{MPS90} also gives the statement of~\cite[Prop.~2]{MWS25}
+that an $\omega$-limit set not containing $e$ is a periodic orbit. When $e$ is asymptotically stable,
+$\{e\}$ and periodic orbits can both occur as $\omega$-limit sets (Section~\ref{sec:num});
+Theorem~\ref{thm:main} says that nothing else can.
+
+\subsection{Why the determinant enters}\label{sec:why}
+
+This subsection is not needed for the proof. It explains, for a hyperbolic equilibrium, the
+mechanism behind the determinant condition, following~\cite{MPS90}; we give no proofs.
+
+For $z\in\R^m$ with all entries nonzero, let $N(z):=\#\{i:\delta^iz^iz^{i-1}<0\}$, the number of
+indices at which the sign of $z^i$ disagrees with the sign that its predecessor prescribes. Since
+$\prod_i\delta^iz^iz^{i-1}=\Delta\prod_i(z^i)^2<0$, the number $N(z)$ is odd. The function $N$
+extends continuously to an open set that also contains some vectors with zero entries. Two facts
+carry the argument.
+
+\emph{(a) Monotonicity.} If $\xi(t)$ and $\tilde\xi(t)$ are distinct solutions in $O$, then
+$t\mapsto N(\xi(t)-\tilde\xi(t))$ is defined except at isolated times and is nonincreasing
+\cite[Proposition~1.1, p.~373]{MPS90}. In particular this holds for $\tilde\xi\equiv\hat e$.
+
+\emph{(b) Spectral levels.} Order the eigenvalues of $J_{\mathrm c}=DF(\hat e)$, with multiplicity,
+so that $\Real\lambda_1\ge\Real\lambda_2>\Real\lambda_3\ge\Real\lambda_4>\cdots$. Then $N\equiv2h-1$
+on the nonzero vectors of the real generalized eigenspace of $\{\lambda_{2h-1},\lambda_{2h}\}$, which
+is two-dimensional, and, if $m$ is odd, $N\equiv m$ on the eigenspace of the real eigenvalue
+$\lambda_m$ \cite[Theorem~2.6, p.~378]{MPS90}. So $N$ is smaller in more unstable directions.
+
+The determinant condition counts unstable eigenvalues: $\Delta\det(-J_{\mathrm c})<0$ means
+$\prod_i(-\lambda_i)>0$, and since nonreal eigenvalues come in conjugate pairs, this says that
+$J_{\mathrm c}$ has an even number $2k$ of eigenvalues with positive real part. Suppose that
+$\hat e$ is hyperbolic, and that $\omega(\xi_0)$ contains $\hat e$ and other points. The unstable
+eigenvalues fill the first $k$ levels, so $N(\xi(t)-\hat e)\le2k-1$ when $\xi(t)-\hat e$ is close in
+direction to the unstable subspace, and $N(\xi(t)-\hat e)\ge2k+1$ when it is close in direction to the
+stable subspace. The solution comes close to $\hat e$, and leaves a fixed small neighbourhood of it,
+infinitely often. Roughly speaking, it arrives near the local stable manifold and departs near the
+local unstable manifold, so each passage lowers $N$ by at least $2$, and the next arrival would raise
+it again, contradicting~(a). When instead the number of eigenvalues with positive real part is odd,
+the weakest unstable eigenvalue and the weakest stable one share a level, and the passage from
+arrival to departure need not change $N$, as for homoclinic loops at saddles of planar systems. The
+nonhyperbolic case is where much of the work in~\cite{MPS90} goes (Remark~\ref{rem:where}(a)).
+
+The second proof, for $n=2$ in Sections~\ref{sec:prelim2} to~\ref{sec:proof}, follows the same
+pattern for system~\eqref{eq:sys} itself, with the sign-variation counts $\sm$ and $\sP$ of
+Section~\ref{sec:signs} in place of $N$: Corollary~\ref{cor:S} plays the role of~(b), and
+Lemma~\ref{lem:local} supplies the local analysis at $e$, including the nonhyperbolic case.
+
+\subsection{Remarks}\label{sec:general-remarks}
+
+For $n>2$, Theorem~\ref{thm:main} was proved by Khammash~\cite{Kha26}, with a simple proof, after the
+preliminary version of this note, which treated only $n=2$, was sent to him.
+
+The cyclic structure is special: it uses that each plant state has a single predecessor and that
+the measured output is the last stage. For other positive linear plants, $\dot L$ depends on more
+than one plant coordinate, or the plant is not a chain, and the closed loop is no longer a cyclic
+system; then~\cite{MPS90} does not apply. Khammash~\cite{Kha26} presented a counterexample to
+generalizations of Theorem~\ref{thm:main} to other positive linear systems.
+
+\section{A second proof for \texorpdfstring{$n=2$}{n=2}: preliminaries}\label{sec:prelim2}
+
+This section and the next three give a second proof of Theorem~\ref{thm:main} in the
+four-dimensional case $n=2$, that is, for system~\eqref{eq:sys}. It was the main proof of the
+preliminary version of this note. It does not use~\cite{MPS90}, and it gives the additional
+information in Corollary~\ref{cor:main}. It combines strong $2$-cooperativity~\cite{WM21,MWS25},
+boundedness (Section~\ref{sec:bounded}), and the spectral lemma of Section~\ref{sec:spectral}.
+
+Throughout Sections~\ref{sec:prelim2} to~\ref{sec:remarks}, $f$ denotes the vector field
+of~\eqref{eq:sys}. Its unique equilibrium in $\Rp$ is~\cite[(5)]{MWS25}
+\begin{equation}\label{eq:e}
+e=\Big(\frac{\alpha_1\alpha_4\alpha_6\alpha_8}{\alpha_2\alpha_3\alpha_5\alpha_7},\
+\frac{\alpha_1\alpha_6\alpha_8}{\alpha_2\alpha_5\alpha_7},\
+\frac{\alpha_1\alpha_8}{\alpha_2\alpha_7},\
+\frac{\alpha_3\alpha_5\alpha_7}{\alpha_4\alpha_6\alpha_8}\Big)^{\!\top}\in\interior\Rp .
+\end{equation}
+which is~\eqref{eq:egen} for $n=2$. In fact $e$ is the only zero of $f$ in all of $\R^4$.
 
 With the spectral lemma, the argument splits according to the sign structure of $x(t)-e$:
 \begin{itemize}
@@ -140,46 +603,7 @@ the stable set of $e$. That stable set is tangent to $E_3$.
 The second case requires a careful local analysis at $e$, including the non-hyperbolic (Hopf) case.
 Numerically, both supercritical and subcritical Hopf points occur (Section~\ref{sec:num}).
 
-The paper is organized as follows:
-\begin{itemize}
-\item Section~\ref{sec:prelim} collects preliminaries.
-\item Section~\ref{sec:results} states the main results.
-\item Section~\ref{sec:spectral} proves the spectral lemma.
-\item Section~\ref{sec:proof} proves Theorem~\ref{thm:main}.
-\item Section~\ref{sec:remarks} contains corollaries and remarks, including a change of variables
-that puts \eqref{eq:sys} in cyclic feedback form.
-\item Section~\ref{sec:num} reports numerical experiments.
-\item Section~\ref{sec:lean} describes the Lean formalization.
-\end{itemize}
-
-We remark that some geometric intuition regarding why strongly
-$2$-cooperative systems behave like planar ones can be found
-in~\cite{Son26}.
-
-\section{Preliminaries}\label{sec:prelim}
-
-\subsection{The system}
-
-Write \eqref{eq:sys} as $\dot x=f(x)$ and let $\varphi_t$ denote its (local) flow. The unique
-equilibrium in $\Rp$ is~\cite[(5)]{MWS25}
-\begin{equation}\label{eq:e}
-e=\Big(\frac{\alpha_1\alpha_4\alpha_6\alpha_8}{\alpha_2\alpha_3\alpha_5\alpha_7},\
-\frac{\alpha_1\alpha_6\alpha_8}{\alpha_2\alpha_5\alpha_7},\
-\frac{\alpha_1\alpha_8}{\alpha_2\alpha_7},\
-\frac{\alpha_3\alpha_5\alpha_7}{\alpha_4\alpha_6\alpha_8}\Big)^{\!\top}\in\interior\Rp .
-\end{equation}
-In fact $e$ is the only zero of $f$ in all of $\R^4$.
-
-System~\eqref{eq:sys} is the special case of the system in~\cite{WOS26} with a two-dimensional plant.
-The plant is $(x_2,x_3)$ with
-\[
-A_{\mathrm{p}}=\begin{pmatrix}-\alpha_4&0\\\alpha_5&-\alpha_6\end{pmatrix},\qquad
-b=(\alpha_3,0)^\top,\qquad c=(0,1)^\top ,
-\]
-and the output gain is $\alpha_7$. This plant matrix is Metzler and Hurwitz, and the DC gain is
-$\alpha_3\alpha_5\alpha_7/(\alpha_4\alpha_6)>0$. By~\cite[Lemma~2, Thm.~1]{WOS26}, every solution
-starting in $\Rp$ exists for all $t\ge0$ and is bounded. Hence $\omega(x_0)$ is nonempty, compact,
-connected and invariant for every $x_0\in\Rp$, and $\omega(x_0)\subset\Rp$.
+\subsection{Two exact identities}
 
 The Jacobian of $f$ is
 \[
@@ -199,7 +623,7 @@ f(e+z) &= Az+g(z),\qquad A:=J(e),\quad g(z):=(-\alpha_2z_1z_4,\,0,\,0,\,-\alpha_
 In particular $|g(z)|\le k|z|^2$ for some constant $k$; with the max-norm one may take
 $k=\alpha_2+\alpha_8$.
 
-\subsection{Sign variations}
+\subsection{Sign variations}\label{sec:signs}
 
 For $y\in\R^4\setminus\{0\}$:
 \begin{itemize}
@@ -276,7 +700,9 @@ $s^4+\beta_3s^3+\beta_2s^2+\beta_1s+\beta_0$ with
 \beta_1&=\alpha_2\alpha_4\alpha_6e_4+\alpha_4\alpha_6\alpha_8e_1,\\
 \beta_0&=\alpha_2\alpha_3\alpha_5\alpha_7e_1 .
 \end{align*}
-All four coefficients are positive.
+All four coefficients are positive. Expanding the characteristic polynomial of
+Lemma~\ref{lem:cyclic}(c) for $n=2$ gives the same coefficients, as it must, since
+$DF(\hat e)=\Phi J(e)\Phi^{-1}$.
 
 Order the eigenvalues $\lambda_1,\dots,\lambda_4$ of $A$ so that
 $\Real\lambda_1\ge\Real\lambda_2\ge\Real\lambda_3\ge\Real\lambda_4$, with complex-conjugate
@@ -331,32 +757,6 @@ $\langle\cdot,\cdot\rangle_P$ on $E_3$ and $\mu>0$ such that
 \begin{equation}\label{eq:lyap}
 \langle Aw,w\rangle_P\le-\mu|w|_P^2\qquad(w\in E_3).
 \end{equation}
-
-\section{Main results}\label{sec:results}
-
-Theorem~\ref{thm:main} was stated in the introduction. We also obtain the following consequences.
-Here ``stable'' means Lyapunov stable.
-
-\begin{corollary}\label{cor:main}
-Fix $\alpha\in(0,\infty)^8$.
-\begin{enumerate}[label=(\alph*)]
-\item For $x_0\in\Rp$, $x(t)\to e$ if and only if $e\in\omega(x_0)$.
-\item Suppose $e$ is not stable. Let $x_0\in\Rp$ and suppose that $x(t_0)\ne e$ and
-$\sm(x(t_0)-e)\le1$ for some $t_0\ge0$. Then $\omega(x_0)$ is a nonconstant periodic orbit.
-\item Suppose $e$ is not stable. Then the set $\{x_0\in\Rp:x(t)\to e\}$ is contained in a countable
-union of two-dimensional $C^1$ submanifolds of $\R^4$. In particular it has Lebesgue measure zero,
-and every other solution converges to a nonconstant periodic orbit.
-\end{enumerate}
-\end{corollary}
-
-Corollary~\ref{cor:main}(b) strengthens~\cite[Prop.~3]{MWS25} in three ways:
-\begin{itemize}
-\item the sign condition is needed only at some time $t_0$, not at $t=0$;
-\item boundedness is now automatic~\cite{WOS26};
-\item the non-hyperbolic unstable case $\Real\lambda_1=0$ is included.
-\end{itemize}
-When $e$ is asymptotically stable, $\{e\}$ and periodic orbits can both occur as $\omega$-limit sets
-(Section~\ref{sec:num}). Theorem~\ref{thm:main} says that nothing else can.
 
 \section{A spectral lemma for strongly positive linear flows}\label{sec:spectral}
 
@@ -509,7 +909,7 @@ $\ker\pi_3=E_1$, and Corollary~\ref{cor:S}(a) gives $\ker\pi_3\setminus\{0\}\sub
 Corollary~\ref{cor:S}(b) gives $\ker\pi_1\setminus\{0\}\subset Q$.
 \end{proof}
 
-\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+\section{Second proof of Theorem~\ref{thm:main} for \texorpdfstring{$n=2$}{n=2}}\label{sec:proof}
 
 \subsection{Local structure at \texorpdfstring{$e$}{e}}
 
@@ -643,79 +1043,49 @@ for large $t$ it is smaller than $c_1$. By Corollary~\ref{cor:quant}(b) this for
 $\sm(\varphi_t(r)-e)\ge2$, that is, $\varphi_t(r)-e\notin\Pm\supset\Pp$. This contradicts
 \eqref{eq:star}.
 
-In all cases, $e\in\omega$ implies $\omega=\{e\}$. This proves Theorem~\ref{thm:main}.\qed
+In all cases, $e\in\omega$ implies $\omega=\{e\}$. This completes the second proof of Theorem~\ref{thm:main} for $n=2$.\qed
 
-\section{Consequences and remarks}\label{sec:remarks}
+\section{Consequences of the second proof}\label{sec:remarks}
 
-\subsection{Proof of Corollary~\ref{cor:main}}
+For system~\eqref{eq:sys}, the second proof gives the following additional information. Here
+``stable'' means Lyapunov stable.
 
-(a) This is immediate from Theorem~\ref{thm:main}: if $e\in\omega(x_0)$, then $\omega(x_0)=\{e\}$.
+\begin{corollary}\label{cor:main}
+Fix $\alpha\in(0,\infty)^8$.
+\begin{enumerate}[label=(\alph*)]
+\item Suppose $e$ is not stable. Let $x_0\in\Rp$ and suppose that $x(t_0)\ne e$ and
+$\sm(x(t_0)-e)\le1$ for some $t_0\ge0$. Then $\omega(x_0)$ is a nonconstant periodic orbit.
+\item Suppose $e$ is not stable. Then the set $\{x_0\in\Rp:x(t)\to e\}$ is contained in a countable
+union of two-dimensional $C^1$ submanifolds of $\R^4$. In particular it has Lebesgue measure zero,
+and every other solution converges to a nonconstant periodic orbit.
+\end{enumerate}
+\end{corollary}
 
-(b) By Theorem~\ref{thm:main}, either $\omega(x_0)$ is a nonconstant periodic orbit or $x(t)\to e$.
+Corollary~\ref{cor:main}(a) strengthens~\cite[Prop.~3]{MWS25} in three ways:
+\begin{itemize}
+\item the sign condition is needed only at some time $t_0$, not at $t=0$;
+\item boundedness is now automatic~\cite{WOS26};
+\item the non-hyperbolic unstable case $\Real\lambda_1=0$ is included.
+\end{itemize}
+
+\begin{proof}[Proof of Corollary~\ref{cor:main}]
+(a) By Theorem~\ref{thm:main}, either $\omega(x_0)$ is a nonconstant periodic orbit or $x(t)\to e$.
 Suppose $x(t)\to e$. Apply Lemma~\ref{lem:local}(b) with $r=x(t_0)$ and then
 Corollary~\ref{cor:quant}(b): for large $t$, $\sm(x(t)-e)\ge2$. But Lemma~\ref{lem:WM}(a) gives
 $x(t)-e\in\Pp$ for all $t>t_0$, a contradiction.
 
-(c) By Lemma~\ref{lem:local}(b),
+(b) By Lemma~\ref{lem:local}(b),
 \[
 \{x_0:x(t)\to e\}=\bigcup_{n\in\mathbb N}\varphi_n^{-1}\big(W^{ss}_{\mathrm{loc}}(e)\big).
 \]
 Each $\varphi_n$ is a $C^1$ diffeomorphism onto its (open) image, so each set in the union is a
-two-dimensional $C^1$ submanifold. The rest follows from Theorem~\ref{thm:main}.\qed
-
-\subsection{Cyclic coordinates and the Mallet-Paret--Smith theory}\label{sec:cyclic}
-
-System~\eqref{eq:sys} is not of cyclic feedback form, because $\dot x_1$ depends on $x_4$ and
-$\dot x_4$ depends on $x_1$. For this reason the theory of Mallet-Paret and Smith~\cite{MPS90} for
-monotone cyclic feedback systems was not used in~\cite{MWS25}.
-
-The linear change of variables
-\[
-y:=\alpha_8x_1-\alpha_2x_4
-\]
-cancels the bilinear term in $\alpha_8\dot x_1-\alpha_2\dot x_4$. With $x_4=(\alpha_8x_1-y)/\alpha_2$
-the system becomes
-\begin{equation}\label{eq:cyclic}
-\dot x_1=\alpha_1-\alpha_8x_1^2+x_1y,\quad \dot x_2=\alpha_3x_1-\alpha_4x_2,\quad
-\dot x_3=\alpha_5x_2-\alpha_6x_3,\quad \dot y=\alpha_1\alpha_8-\alpha_2\alpha_7x_3 .
-\end{equation}
-This is a cyclic system $y\to x_1\to x_2\to x_3\to y$. Each variable is driven only by itself and its
-predecessor. The feedback signs are
-\[
-\frac{\partial\dot x_1}{\partial y}=x_1,\quad \frac{\partial\dot x_2}{\partial x_1}=\alpha_3,\quad
-\frac{\partial\dot x_3}{\partial x_2}=\alpha_5,\quad
-\frac{\partial\dot y}{\partial x_3}=-\alpha_2\alpha_7 .
-\]
-On the convex open set $\{x_1>0\}$ these are $(+,+,+,-)$, so \eqref{eq:cyclic} is a monotone cyclic
-\emph{negative} feedback system there.
-
-Every solution in $\Rp$ enters $\{x_1>0\}$ immediately. Its $\omega$-limit set lies there too: on a
-bounded solution, $x_1$ is eventually bounded below by a positive constant, because
-$\dot x_1\ge\alpha_1/2$ whenever $x_1\le\alpha_1/(2\alpha_2\sup_t x_4)$. Hence the Poincar\'e--Bendixson
-theorem of~\cite{MPS90} applies. Either $\omega(x_0)$ is a nonconstant periodic orbit, or every point
-of $\omega(x_0)$ has its $\alpha$- and $\omega$-limit sets in the equilibrium set. Since $e$ is the
-only equilibrium, in the latter case $\omega(x_0)$ consists of $e$ together with orbits homoclinic to
-$e$.
-
-This gives an independent route to~\cite[Prop.~2]{MWS25}, with a slightly stronger conclusion: it
-already excludes chaotic $\omega$-limit sets containing $e$. It does \emph{not} by itself exclude
-homoclinic loops, so it does not make Theorem~\ref{thm:main} trivial. Excluding loops requires the
-same two ingredients as our proof:
-\begin{enumerate}[label=(\roman*)]
-\item The position of $E_1$ and $E_3$ relative to the sign-variation cones. This is
-Corollary~\ref{cor:S}, or its analogue for the cyclic discrete Lyapunov function $N$ of~\cite{MPS90}.
-\item The local analysis of Lemma~\ref{lem:local}. It guarantees that an orbit converging to $e$ in
-forward time does so tangentially to $E_3$, and one converging in backward time does so tangentially
-to $E_1$, also in the non-hyperbolic case.
-\end{enumerate}
-Granting these, a homoclinic loop would leave $e$ tangentially to $E_1$ and return tangentially to
-$E_3$. That is incompatible with the monotonicity of $N$ (or of $\sm$, $\sP$ in our setting).
-In this sense, the MPS route can replace the Butler--McGehee step and~\cite[Prop.~2]{MWS25}, but not
-Sections~\ref{sec:spectral} and~\ref{sec:proof}.
+two-dimensional $C^1$ submanifold. The rest follows from Theorem~\ref{thm:main}.
+\end{proof}
 
 \section{Numerical illustrations}\label{sec:num}
 
-The following experiments are not used in any proof. The scripts
+The following experiments concern the four-dimensional system~\eqref{eq:sys} and are
+not used in any proof. The scripts
 accompany the paper; see
 
 \textbf{https://github.com/sontaglab/antithetic-omega}
@@ -750,7 +1120,8 @@ situation handled by the case $u=0$ of Lemma~\ref{lem:local}.
 
 \section{Formal verification in Lean}\label{sec:lean}
 
-We formalized the argument in Lean~4~\cite{MU21} with Mathlib~\cite{Mathlib20}. We used Lean
+We formalized the second proof of Theorem~\ref{thm:main} for $n=2$
+(Sections~\ref{sec:prelim2} to~\ref{sec:proof}) in Lean~4~\cite{MU21} with Mathlib~\cite{Mathlib20}. We used Lean
 version~4.37.1 and the matching Mathlib tag. The development consists of about $1{,}200$ lines in
 four files. The main theorem reads:
 \begin{verbatim}
@@ -777,7 +1148,7 @@ procedures. Part~(d) is proved via the explicit plane $W$.
 \item formula~\eqref{eq:e} and uniqueness of the equilibrium in $\R^4$;
 \item the identities~\eqref{eq:secant} and~\eqref{eq:taylor} and the bound on $g$;
 \item the sign pattern and irreducibility of the secant matrix on $\Rp$;
-\item the cyclic identity behind~\eqref{eq:cyclic}.
+\item the cyclic identity behind~\eqref{eq:cyclic} for $n=2$.
 \end{itemize}
 \item Case~I, including the differential inequality and the comparison argument.
 \item Case~II, given the cited facts.
@@ -811,20 +1182,27 @@ Lemma~\ref{lem:spec}(c).\\
 Every field of \texttt{CitedFacts} is a true statement about the actual system, so the hypotheses are
 not vacuous. The fields not formalized are general spectral theory of nonsymmetric matrices and
 invariant-manifold theory (stable, center and strong stable manifolds; the reduction principle).
-Neither is currently available in Mathlib in the required form.
+Neither is currently available in Mathlib in the required form. The first proof
+(Section~\ref{sec:mps}) is not formalized; it rests on the theorem of~\cite{MPS90}.
 
 Repo is \textbf{https://github.com/sontaglab/antithetic-omega}
 
 \section{Conclusion}
 
-Combining strong $2$-cooperativity~\cite{WM21,MWS25}, boundedness~\cite{WOS26}, and a spectral lemma
-for strongly positive linear flows, we have shown that the four-dimensional antithetic integral
-feedback system has the simplest possible asymptotic behavior. Every solution converges either to
-the equilibrium or to a nonconstant periodic orbit.
+For every $n\ge1$, every solution of the antithetic integral feedback loop~\eqref{eq:casc} around a
+cascade of $n$ stages converges either to the equilibrium or to a nonconstant periodic orbit. Once the
+controller difference $L$ is used as a coordinate, the closed loop is a monotone cyclic feedback
+system with negative feedback, and the result follows from the Poincar\'e--Bendixson theorem of
+Mallet-Paret and Smith~\cite{MPS90}, including its determinant condition, together with
+boundedness~\cite{WOS26,Kha26}. The cascade structure, with the last stage measured, is what makes
+the closed loop cyclic, and Khammash~\cite{Kha26} presented a counterexample to generalizations to
+other positive linear systems.
 
-Lemma~\ref{lem:S} is stated for general finite-dimensional strongly positive linear flows, and the
-other ingredients are structural. We therefore expect the argument to extend to antithetic
-controllers around higher-dimensional plants, whenever strong $2$-cooperativity holds there.
+The second proof, for $n=2$, uses strong $2$-cooperativity~\cite{WM21,MWS25} and a spectral lemma. It
+gives the additional information in Corollary~\ref{cor:main}, and its part specific to this paper has
+been checked in Lean relative to the cited facts. Lemma~\ref{lem:S} is stated for general
+finite-dimensional strongly positive linear flows, so it may also be useful for strongly
+$2$-cooperative systems that have no cyclic structure.
 
 \subsection{Acknowledgements}
 
@@ -907,6 +1285,11 @@ AMS Chelsea, Providence, RI, 2002.
 M.~W.~Hirsch, C.~C.~Pugh, and M.~Shub,
 \emph{Invariant Manifolds},
 Lecture Notes in Mathematics 583, Springer, Berlin, 1977.
+
+\bibitem{Kha26}
+M.~Khammash,
+Equilibria, periodic orbits, and tori in antithetic integral feedback,
+manuscript, December 22, 2026.
 
 \bibitem{Kuz04}
 Yu.~A.~Kuznetsov,
