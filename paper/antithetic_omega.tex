@@ -17,7 +17,7 @@
 \newunicodechar{∨}{\ensuremath{\lor}}
 \usepackage[hidelinks]{hyperref}
 
-\newtheorem{theorem}{Theorem}[section]
+\newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -107,8 +107,11 @@ linear stages $x_2,\dots,x_{n+1}$ whose last stage is measured:
 with all constants positive. The species $x_1$ is produced at a constant rate and is the input of
 the cascade, $x_{n+2}$ is produced in proportion to the measured output $x_{n+1}$, and the two
 annihilate each other. The system is considered on the closed nonnegative orthant $\Rpn$, which is
-forward invariant. For $n=2$, writing $(k_1,d_1,k_2,d_2)=(\alpha_3,\alpha_4,\alpha_5,\alpha_6)$, it is
-the four-dimensional system
+forward invariant. For $n=2$, writing
+\[
+(k_1,d_1,k_2,d_2)=(\alpha_3,\alpha_4,\alpha_5,\alpha_6),
+\]
+it is the four-dimensional system
 \begin{equation}\label{eq:sys}
 \begin{aligned}
 \dot x_1 &= \alpha_1-\alpha_2x_1x_4, &\qquad \dot x_2 &= \alpha_3x_1-\alpha_4x_2,\\
@@ -150,7 +153,10 @@ with negative feedback, in the sense of Mallet-Paret and Smith~\cite{MPS90}, on 
 $x_1>0$. Every solution eventually enters, and remains in, a compact subset of that set, so the
 Poincar\'e--Bendixson theorem of~\cite{MPS90} applies to it. That theorem allows three kinds of
 $\omega$-limit sets: an equilibrium, a nonconstant periodic orbit, or a set of equilibria together
-with orbits connecting them. In the third case, however, it also requires that $\Delta\det(-Df)\ge0$
+with orbits connecting them. In the third case, however, it also requires that
+\[
+\Delta\det(-Df)\ge0
+\]
 at each of the equilibria involved, where $\Delta=-1$ is the sign of the feedback loop. At $e$ one has
 \[
 \det\bigl(-Df(e)\bigr)=\alpha_2\alpha_7\,e_1\prod_{j=1}^nk_j>0
@@ -219,8 +225,10 @@ e_{j+1}=e_1\prod_{i=1}^{j}\frac{k_i}{d_i}\qquad(1\le j\le n).\label{eq:egen}
 \end{gather}
 Indeed, at an equilibrium $\alpha_2x_1x_{n+2}=\alpha_1$, so $x_1\ne0$. The plant equations give
 $x_{j+1}=(k_j/d_j)x_j$, and the last equation gives
-$\alpha_7x_{n+1}=\alpha_8x_1x_{n+2}=\alpha_1\alpha_8/\alpha_2$, so $x_{n+1}=e_{n+1}$; the other
-coordinates follow. All coordinates of $e$ are positive, and $\alpha_2e_1e_{n+2}=\alpha_1$. For $n=2$,
+\[
+\alpha_7x_{n+1}=\alpha_8x_1x_{n+2}=\frac{\alpha_1\alpha_8}{\alpha_2},
+\]
+so $x_{n+1}=e_{n+1}$; the other coordinates follow. All coordinates of $e$ are positive, and $\alpha_2e_1e_{n+2}=\alpha_1$. For $n=2$,
 \eqref{eq:egen} is the formula~\eqref{eq:e} below.
 
 \subsection{Boundedness}\label{sec:bounded}
@@ -260,26 +268,53 @@ $x_1(t)\ge\underline{x}_1$ for all $t\ge t_1$.
 
 \begin{proof}
 \emph{Positivity and existence.} On the boundary faces of $\Rpn$ the vector field points into $\Rpn$
-or is tangent to it: $\dot x_1=\alpha_1>0$ where $x_1=0$, $\dot x_{j+1}=k_jx_j\ge0$ where
-$x_{j+1}=0$, and $\dot x_{n+2}=\alpha_7x_{n+1}\ge0$ where $x_{n+2}=0$. Since the vector field is
-polynomial, $\Rpn$ is forward invariant. Moreover $\dot x_1\le\alpha_1$, so
-$0\le x_1(t)\le x_1(0)+\alpha_1t$. By variation of constants this bounds $X$ on bounded time
+or is tangent to it:
+\[
+\begin{aligned}
+\dot x_1&=\alpha_1>0&&\text{where }x_1=0,\\
+\dot x_{j+1}&=k_jx_j\ge0&&\text{where }x_{j+1}=0\quad(1\le j\le n),\\
+\dot x_{n+2}&=\alpha_7x_{n+1}\ge0&&\text{where }x_{n+2}=0.
+\end{aligned}
+\]
+Since the vector field is polynomial, $\Rpn$ is forward invariant. Moreover $\dot x_1\le\alpha_1$, so
+\[
+0\le x_1(t)\le x_1(0)+\alpha_1t .
+\]
+By variation of constants this bounds $X$ on bounded time
 intervals, and then $x_{n+2}$, since $\dot x_{n+2}\le\alpha_7x_{n+1}$. Hence no solution escapes in
 finite time.
 
-\emph{A lower bound on the output.} Let $h(s):=c^\top e^{A_{\mathrm{p}}s}b$. Since $A_{\mathrm{p}}$
-is Metzler, $e^{A_{\mathrm{p}}s}\ge0$ entrywise for $s\ge0$, so $h\ge0$, and
-$\int_0^\infty h(s)\,ds=G>0$. Fix $T>0$ with $m_T:=\int_0^Th(s)\,ds>0$. Since $\dot x_1\le\alpha_1$,
-we have $x_1(t-s)\ge x_1(t)-\alpha_1s$ for $0\le s\le t$. For $t\ge T$, variation of constants over
+\emph{A lower bound on the output.} Let
+\[
+h(s):=c^\top e^{A_{\mathrm{p}}s}b .
+\]
+Since $A_{\mathrm{p}}$ is Metzler, $e^{A_{\mathrm{p}}s}\ge0$ entrywise for $s\ge0$, so $h\ge0$, and
+$\int_0^\infty h(s)\,ds=G>0$. Fix $T>0$ with
+\[
+m_T:=\int_0^Th(s)\,ds>0 .
+\]
+Since $\dot x_1\le\alpha_1$, we have
+\[
+x_1(t-s)\ge x_1(t)-\alpha_1s\qquad(0\le s\le t).
+\]
+For $t\ge T$, variation of constants over
 $[t-T,t]$ and positivity give
 \begin{equation}\label{eq:window}
 x_{n+1}(t)=c^\top e^{A_{\mathrm{p}}T}X(t-T)+\int_0^Th(s)\,x_1(t-s)\,ds
 \;\ge\;\int_0^Th(s)\bigl(x_1(t)-\alpha_1s\bigr)\,ds\;\ge\;m_T\bigl(x_1(t)-\alpha_1T\bigr),
 \end{equation}
-where the last step uses $\int_0^Ts\,h(s)\,ds\le T\,m_T$. Since $h\ge0$, the lower bound for
+where the last step uses
+\[
+\int_0^Ts\,h(s)\,ds\le T\,m_T .
+\]
+Since $h\ge0$, the lower bound for
 $x_1(t-s)$ may be used under the integral even where $x_1(t)-\alpha_1s<0$.
 
-\emph{The controller difference.} Let $L:=\alpha_8x_1-\alpha_2x_{n+2}$. The bilinear terms cancel and
+\emph{The controller difference.} Let
+\[
+L:=\alpha_8x_1-\alpha_2x_{n+2}.
+\]
+The bilinear terms cancel and
 \begin{equation}\label{eq:Ldot}
 \dot L=\alpha_1\alpha_8-\alpha_2\alpha_7x_{n+1}=\alpha_2\alpha_7\,(e_{n+1}-x_{n+1}).
 \end{equation}
@@ -291,9 +326,19 @@ Since $x_{n+2}\ge0$, we have $L\le\alpha_8x_1$.
 \le\frac{\alpha_2\alpha_7m_T}{\alpha_8}\,(M_1-L),\qquad
 M_1:=\alpha_8\Bigl(\alpha_1T+\frac{e_{n+1}}{m_T}\Bigr).
 \]
-On $[0,T]$ we have $L\le\alpha_8x_1\le\alpha_8(x_1(0)+\alpha_1T)$. Let
-$M:=\alpha_8\bigl(\alpha_1T+\max\{x_1(0),\,e_{n+1}/m_T\}\bigr)$, so that $M\ge M_1$ and $L\le M$ on
-$[0,T]$. If $L(t)>M$ for some $t>T$, let $t_0:=\sup\{s\in[T,t]:L(s)\le M\}$. Then $L(t_0)=M$ and
+On $[0,T]$ we have
+\[
+L\le\alpha_8x_1\le\alpha_8\bigl(x_1(0)+\alpha_1T\bigr).
+\]
+Let
+\[
+M:=\alpha_8\Bigl(\alpha_1T+\max\Bigl\{x_1(0),\,\frac{e_{n+1}}{m_T}\Bigr\}\Bigr),
+\]
+so that $M\ge M_1$ and $L\le M$ on $[0,T]$. If $L(t)>M$ for some $t>T$, let
+\[
+t_0:=\sup\{s\in[T,t]:L(s)\le M\}.
+\]
+Then $L(t_0)=M$ and
 $L>M\ge M_1$ on $(t_0,t]$, so $\dot L<0$ there and $L(t)<L(t_0)$, a contradiction. Hence $L\le M$ on
 $[0,\infty)$.
 
@@ -302,29 +347,45 @@ gives
 \begin{equation}\label{eq:x1dot}
 \dot x_1=\alpha_1+x_1L-\alpha_8x_1^2\le\alpha_1+Mx_1-\alpha_8x_1^2,
 \end{equation}
-using $x_1\ge0$. The right-hand side is negative for
-$x_1>\bar x_1:=\bigl(M+\sqrt{M^2+4\alpha_1\alpha_8}\,\bigr)/(2\alpha_8)$, and
-$\bar x_1>M/\alpha_8\ge x_1(0)$. The same last-crossing argument gives $x_1\le\bar x_1$ on
+using $x_1\ge0$. The right-hand side is negative for $x_1>\bar x_1$, where
+\[
+\bar x_1:=\frac{M+\sqrt{M^2+4\alpha_1\alpha_8}}{2\alpha_8}>\frac{M}{\alpha_8}\ge x_1(0).
+\]
+The same last-crossing argument gives $x_1\le\bar x_1$ on
 $[0,\infty)$.
 
 \emph{A bound on $X$.} The input $x_1$ is bounded and $A_{\mathrm{p}}$ is Hurwitz, so $X$ is
 bounded.
 
-\emph{A bound on $x_{n+2}$.} Let $r:=\alpha_7c^\top(-A_{\mathrm{p}})^{-1}$, a nonnegative row vector,
-and $W:=x_{n+2}+rX$. Since $rA_{\mathrm{p}}=-\alpha_7c^\top$ and $rb=\alpha_7G$,
+\emph{A bound on $x_{n+2}$.} Let
+\[
+r:=\alpha_7c^\top(-A_{\mathrm{p}})^{-1},\qquad W:=x_{n+2}+rX;
+\]
+here $r$ is a nonnegative row vector. Since $rA_{\mathrm{p}}=-\alpha_7c^\top$ and $rb=\alpha_7G$,
 \[
 \dot W=\alpha_7x_{n+1}-\alpha_8x_1x_{n+2}-\alpha_7c^\top X+\alpha_7Gx_1
 =x_1\,(\alpha_7G-\alpha_8x_{n+2}).
 \]
 Let $H:=\sup_{t\ge0}rX(t)<\infty$. Whenever $W(t)\ge H+\alpha_7G/\alpha_8$ we have
-$x_{n+2}(t)=W(t)-rX(t)\ge\alpha_7G/\alpha_8$, hence $\dot W(t)\le0$. Therefore
-$W(t)\le\max\{W(0),\,H+\alpha_7G/\alpha_8\}$ for all $t\ge0$, and $x_{n+2}\le W$ because $rX\ge0$.
+\[
+x_{n+2}(t)=W(t)-rX(t)\ge\frac{\alpha_7G}{\alpha_8},
+\]
+hence $\dot W(t)\le0$. Therefore
+\[
+W(t)\le\max\Bigl\{W(0),\,H+\frac{\alpha_7G}{\alpha_8}\Bigr\}\qquad(t\ge0),
+\]
+and $x_{n+2}\le W$ because $rX\ge0$.
 
 \emph{A lower bound on $x_1$.} Let $V:=1+\sup_{t\ge0}x_{n+2}(t)$. Then
 $\dot x_1\ge\alpha_1-\alpha_2Vx_1$, so
-$x_1(t)\ge\frac{\alpha_1}{\alpha_2V}\bigl(1-e^{-\alpha_2Vt}\bigr)$. With $t_1:=1/(\alpha_2V)$ and
-$\underline{x}_1:=(1-e^{-1})\,\alpha_1/(\alpha_2V)$ we get $x_1(t)\ge\underline{x}_1$ for all
-$t\ge t_1$.
+\[
+x_1(t)\ge\frac{\alpha_1}{\alpha_2V}\bigl(1-e^{-\alpha_2Vt}\bigr).
+\]
+With
+\[
+t_1:=\frac{1}{\alpha_2V},\qquad\underline{x}_1:=(1-e^{-1})\,\frac{\alpha_1}{\alpha_2V}
+\]
+we get $x_1(t)\ge\underline{x}_1$ for all $t\ge t_1$.
 \end{proof}
 
 \subsection{Cyclic coordinates}\label{sec:cyclic}
@@ -334,8 +395,10 @@ $\dot x_{n+2}$ depends on $x_1$. The controller difference $L$ removes the extra
 
 \begin{lemma}\label{lem:change}
 Let $\Phi:\R^{n+2}\to\R^{n+2}$ be the linear isomorphism
-$\Phi(x_1,\dots,x_{n+2}):=(L,x_1,\dots,x_{n+1})$, where $L=\alpha_8x_1-\alpha_2x_{n+2}$; its inverse is
-given by $x_{n+2}=(\alpha_8x_1-L)/\alpha_2$. Then $\Phi$ maps solutions of~\eqref{eq:casc} to
+\[
+\Phi(x_1,\dots,x_{n+2}):=(L,x_1,\dots,x_{n+1}),\qquad L=\alpha_8x_1-\alpha_2x_{n+2};
+\]
+its inverse is given by $x_{n+2}=(\alpha_8x_1-L)/\alpha_2$. Then $\Phi$ maps solutions of~\eqref{eq:casc} to
 solutions of
 \begin{equation}\label{eq:cyclic}
 \begin{aligned}
@@ -345,21 +408,30 @@ solutions of
 \end{aligned}
 \end{equation}
 and $\Phi^{-1}$ maps solutions of~\eqref{eq:cyclic} to solutions of~\eqref{eq:casc}. The set
-$\Phi(\Rpn)=\{(L,x_1,\dots,x_{n+1}):x_1,\dots,x_{n+1}\ge0,\ L\le\alpha_8x_1\}$ is forward invariant
-for~\eqref{eq:cyclic}.
+\[
+\Phi(\Rpn)=\{(L,x_1,\dots,x_{n+1}):x_1,\dots,x_{n+1}\ge0,\ L\le\alpha_8x_1\}
+\]
+is forward invariant for~\eqref{eq:cyclic}.
 \end{lemma}
 
 \begin{proof}
 We have
-$\dot L=\alpha_8\dot x_1-\alpha_2\dot x_{n+2}
-=\alpha_1\alpha_8-\alpha_2\alpha_8x_1x_{n+2}-\alpha_2\alpha_7x_{n+1}+\alpha_2\alpha_8x_1x_{n+2}$,
+\[
+\begin{aligned}
+\dot L&=\alpha_8\dot x_1-\alpha_2\dot x_{n+2}\\
+&=\alpha_1\alpha_8-\alpha_2\alpha_8x_1x_{n+2}-\alpha_2\alpha_7x_{n+1}+\alpha_2\alpha_8x_1x_{n+2},
+\end{aligned}
+\]
 which is the first equation. The second is~\eqref{eq:x1dot}, and the plant equations are unchanged.
 Since $\Phi$ is linear and invertible, it maps solutions to solutions in both directions, and forward
 invariance of $\Phi(\Rpn)$ follows from that of $\Rpn$.
 \end{proof}
 
-System~\eqref{eq:cyclic} is a cyclic system $L\to x_1\to x_2\to\cdots\to x_{n+1}\to L$. Each variable
-is driven only by itself and its predecessor. The feedback signs are
+System~\eqref{eq:cyclic} is a cyclic system
+\[
+L\to x_1\to x_2\to\cdots\to x_{n+1}\to L .
+\]
+Each variable is driven only by itself and its predecessor. The feedback signs are
 \[
 \frac{\partial\dot x_1}{\partial L}=x_1,\qquad
 \frac{\partial\dot x_{j+1}}{\partial x_j}=k_j\quad(1\le j\le n),\qquad
@@ -387,11 +459,16 @@ $O$ if:
 \item for each $i$, the projection $O^i$ of $O$ onto the $(x^i,x^{i-1})$-plane is convex, and
 $f^i\in C^1(O^i)$;
 \item there are $\delta^i\in\{-1,+1\}$ such that
-$\delta^i\,\partial f^i(x^i,x^{i-1})/\partial x^{i-1}>0$ for all $(x^i,x^{i-1})\in O^i$ and
-$1\le i\le m$.
+\[
+\delta^i\,\frac{\partial f^i}{\partial x^{i-1}}(x^i,x^{i-1})>0
+\qquad\text{for all }(x^i,x^{i-1})\in O^i\text{ and }1\le i\le m.
+\]
 \end{enumerate}
-The product $\Delta:=\delta^1\delta^2\cdots\delta^m$ is the sign of the loop; $\Delta=-1$ means
-negative feedback.
+The product
+\[
+\Delta:=\delta^1\delta^2\cdots\delta^m
+\]
+is the sign of the loop; $\Delta=-1$ means negative feedback.
 \end{definition}
 
 Convexity of the projections is what allows the difference of two solutions to satisfy a linear
@@ -401,50 +478,78 @@ theory in~\cite{MPS90}.
 
 \begin{lemma}\label{lem:cyclic}
 Let $m:=n+2$ and write~\eqref{eq:cyclic} as $\dot\xi=F(\xi)$, with coordinates $x^1:=L$ and
-$x^i:=x_{i-1}$ for $2\le i\le m$. Let $O:=\R\times(0,\infty)\times\R^n$. Then:
+$x^i:=x_{i-1}$ for $2\le i\le m$. Let
+\[
+O:=\R\times(0,\infty)\times\R^n .
+\]
+Then:
 \begin{enumerate}[label=(\alph*)]
 \item System~\eqref{eq:cyclic} is a monotone cyclic feedback system on $O$ with $\delta^1=-1$ and
 $\delta^i=+1$ for $2\le i\le m$, so $\Delta=-1$.
 \item The only equilibrium of~\eqref{eq:cyclic} in $\R^m$ is
-$\hat e:=\Phi(e)=(L^*,e_1,\dots,e_{n+1})$, where $L^*:=\alpha_8e_1-\alpha_2e_{n+2}$.
+\[
+\hat e:=\Phi(e)=(L^*,e_1,\dots,e_{n+1}),\qquad L^*:=\alpha_8e_1-\alpha_2e_{n+2}.
+\]
 \item The characteristic polynomial of $DF(\hat e)$ is
 \[
 \det\bigl(sI-DF(\hat e)\bigr)
 =s\,\bigl(s+\alpha_8e_1+\alpha_2e_{n+2}\bigr)\prod_{j=1}^n(s+d_j)
 +\alpha_2\alpha_7\,e_1\prod_{j=1}^nk_j .
 \]
-In particular $\det\bigl(-DF(\hat e)\bigr)=\alpha_2\alpha_7\,e_1\prod_{j=1}^nk_j>0$, and hence
-$\Delta\det\bigl(-DF(\hat e)\bigr)<0$.
+In particular
+\[
+\det\bigl(-DF(\hat e)\bigr)=\alpha_2\alpha_7\,e_1\prod_{j=1}^nk_j>0,
+\qquad\text{and hence}\qquad
+\Delta\det\bigl(-DF(\hat e)\bigr)<0.
+\]
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
 (a) In these coordinates,
 \[
-F^1(x^1,x^m)=\alpha_1\alpha_8-\alpha_2\alpha_7x^m,\qquad
-F^2(x^2,x^1)=\alpha_1-\alpha_8(x^2)^2+x^2x^1,
+\begin{aligned}
+F^1(x^1,x^m)&=\alpha_1\alpha_8-\alpha_2\alpha_7x^m,\\
+F^2(x^2,x^1)&=\alpha_1-\alpha_8(x^2)^2+x^2x^1,\\
+F^{j+2}(x^{j+2},x^{j+1})&=k_jx^{j+1}-d_jx^{j+2}\qquad(1\le j\le n).
+\end{aligned}
 \]
-and $F^{j+2}(x^{j+2},x^{j+1})=k_jx^{j+1}-d_jx^{j+2}$ for $1\le j\le n$. Each $F^i$ depends only on
+Each $F^i$ depends only on
 $x^i$ and $x^{i-1}$; the function $F^1$ does not depend on $x^1$ at all, which is allowed. The
 projections are $O^1=\R^2$ (the $(L,x_{n+1})$-plane), $O^2=(0,\infty)\times\R$ (the
 $(x_1,L)$-plane), $O^3=\R\times(0,\infty)$ (the $(x_2,x_1)$-plane), and $O^{j+2}=\R^2$ for
 $2\le j\le n$. All are convex, and every $F^i$ is a polynomial. Finally,
-$\partial F^1/\partial x^m=-\alpha_2\alpha_7<0$, $\partial F^2/\partial x^1=x^2=x_1>0$ on $O^2$, and
-$\partial F^{j+2}/\partial x^{j+1}=k_j>0$ for $1\le j\le n$.
+\[
+\frac{\partial F^1}{\partial x^m}=-\alpha_2\alpha_7<0,\qquad
+\frac{\partial F^2}{\partial x^1}=x^2=x_1>0\ \text{on }O^2,\qquad
+\frac{\partial F^{j+2}}{\partial x^{j+1}}=k_j>0\quad(1\le j\le n).
+\]
 
 (b) At an equilibrium, $F^1=0$ forces $x_{n+1}=e_{n+1}$. Then $F^{j+2}=0$ gives
 $x_j=(d_j/k_j)\,x_{j+1}$, so $x_j=e_j$ for $j=n,n-1,\dots,1$. Since $e_1\ne0$, $F^2=0$ gives
-$L=\alpha_8e_1-\alpha_1/e_1=\alpha_8e_1-\alpha_2e_{n+2}$, because $\alpha_2e_1e_{n+2}=\alpha_1$.
+\[
+L=\alpha_8e_1-\frac{\alpha_1}{e_1}=\alpha_8e_1-\alpha_2e_{n+2},
+\]
+because $\alpha_2e_1e_{n+2}=\alpha_1$.
 
 (c) Let $J_{\mathrm c}:=DF(\hat e)$. Its diagonal entries are $0$,
-$\partial F^2/\partial x^2=L^*-2\alpha_8e_1=-(\alpha_8e_1+\alpha_2e_{n+2})$, and
-$-d_1,\dots,-d_n$. Its only nonzero off-diagonal entries are $(J_{\mathrm c})_{1m}=-\alpha_2\alpha_7$,
-$(J_{\mathrm c})_{21}=e_1$ and $(J_{\mathrm c})_{j+2,j+1}=k_j$ for $1\le j\le n$. In the expansion
+\[
+\frac{\partial F^2}{\partial x^2}=L^*-2\alpha_8e_1=-(\alpha_8e_1+\alpha_2e_{n+2}),
+\]
+and $-d_1,\dots,-d_n$. Its only nonzero off-diagonal entries are
+\[
+(J_{\mathrm c})_{1m}=-\alpha_2\alpha_7,\qquad(J_{\mathrm c})_{21}=e_1,\qquad
+(J_{\mathrm c})_{j+2,j+1}=k_j\quad(1\le j\le n).
+\]
+In the expansion
 of $\det(sI-J_{\mathrm c})$ only two permutations contribute: the identity, and the $m$-cycle
 $i\mapsto i-1$, whose sign is $(-1)^{m-1}=(-1)^{n+1}$. Indeed, a permutation that uses one of the
 off-diagonal entries must use all $m$ of them. The product of the corresponding entries of
 $sI-J_{\mathrm c}$ is
-$(\alpha_2\alpha_7)(-e_1)\prod_j(-k_j)=(-1)^{n+1}\alpha_2\alpha_7e_1\prod_jk_j$. This gives the
+\[
+(\alpha_2\alpha_7)(-e_1)\prod_{j=1}^n(-k_j)=(-1)^{n+1}\alpha_2\alpha_7e_1\prod_{j=1}^nk_j .
+\]
+This gives the
 formula, and setting $s=0$ gives $\det(-J_{\mathrm c})$.
 \end{proof}
 
@@ -476,7 +581,7 @@ For orientation, here is where the relevant statements appear in~\cite{MPS90}.
 \begin{enumerate}[label=(\alph*)]
 \item The determinant condition in~(iii) comes from~\cite[Lemma~3.10, p.~395]{MPS90}: if an
 equilibrium $p_0\in\omega(x_0)$ satisfies $\Delta\det(-Df(p_0))<0$, then $\omega(x_0)=\{p_0\}$. The
-proof treats nonhyperbolic $p_0$ explicitly (pp.~398--399).
+proof treats nonhyperbolic $p_0$ explicitly (p.~398).
 \item For systems with a single equilibrium $x_*$, \cite[Theorem~4.1(a), p.~408]{MPS90} states that
 alternative~(iii) cannot occur if $\Delta\det(-Df(x_*))<0$. By~\cite[Remark~4.1, p.~409]{MPS90},
 this inequality is equivalent to
@@ -528,18 +633,29 @@ Theorem~\ref{thm:main} says that nothing else can.
 This subsection is not needed for the proof. It explains, for a hyperbolic equilibrium, the
 mechanism behind the determinant condition, following~\cite{MPS90}; we give no proofs.
 
-For $z\in\R^m$ with all entries nonzero, let $N(z):=\#\{i:\delta^iz^iz^{i-1}<0\}$, the number of
-indices at which the sign of $z^i$ disagrees with the sign that its predecessor prescribes. Since
-$\prod_i\delta^iz^iz^{i-1}=\Delta\prod_i(z^i)^2<0$, the number $N(z)$ is odd. The function $N$
-extends continuously to an open set that also contains some vectors with zero entries. Two facts
-carry the argument.
+For $z\in\R^m$ with all entries nonzero, let
+\[
+N(z):=\#\{i:\delta^iz^iz^{i-1}<0\},
+\]
+the number of indices at which the sign of $z^i$ disagrees with the sign that its predecessor
+prescribes. Since
+\[
+\prod_{i=1}^m\delta^iz^iz^{i-1}=\Delta\prod_{i=1}^m(z^i)^2<0,
+\]
+the number $N(z)$ is odd. The function $N$
+extends continuously to an open set that also contains some vectors with zero entries. We use two
+properties of $N$.
 
 \emph{(a) Monotonicity.} If $\xi(t)$ and $\tilde\xi(t)$ are distinct solutions in $O$, then
 $t\mapsto N(\xi(t)-\tilde\xi(t))$ is defined except at isolated times and is nonincreasing
 \cite[Proposition~1.1, p.~373]{MPS90}. In particular this holds for $\tilde\xi\equiv\hat e$.
 
 \emph{(b) Spectral levels.} Order the eigenvalues of $J_{\mathrm c}=DF(\hat e)$, with multiplicity,
-so that $\Real\lambda_1\ge\Real\lambda_2>\Real\lambda_3\ge\Real\lambda_4>\cdots$. Then $N\equiv2h-1$
+so that
+\[
+\Real\lambda_1\ge\Real\lambda_2>\Real\lambda_3\ge\Real\lambda_4>\cdots .
+\]
+Then $N\equiv2h-1$
 on the nonzero vectors of the real generalized eigenspace of $\{\lambda_{2h-1},\lambda_{2h}\}$, which
 is two-dimensional, and, if $m$ is odd, $N\equiv m$ on the eigenspace of the real eigenvalue
 $\lambda_m$ \cite[Theorem~2.6, p.~378]{MPS90}. So $N$ is smaller in more unstable directions.
@@ -669,8 +785,11 @@ $x(t_0)\ne e$ and $\sm(x(t_0)-e)\le1$. Then $\sP(x(t)-e)\le1$ for all $t>t_0$.
 \end{lemma}
 
 \begin{proof}
-By \eqref{eq:secant}, $z(t)=x(t)-e$ solves the linear time-varying system $\dot z=M(t)z$, where
-$M(t)=J(\tfrac12(x(t)+e))$. The matrix $M(t)$ depends continuously on $t$. For $y\in\Rp$, $J(y)$ has:
+By \eqref{eq:secant}, $z(t)=x(t)-e$ solves the linear time-varying system
+\[
+\dot z=M(t)z,\qquad M(t)=J\bigl(\tfrac12(x(t)+e)\bigr).
+\]
+The matrix $M(t)$ depends continuously on $t$. For $y\in\Rp$, $J(y)$ has:
 \begin{itemize}
 \item positive subdiagonal entries $\alpha_3,\alpha_5,\alpha_7$;
 \item zeros at all positions $(i,j)$ with $|i-j|=2$, and at the superdiagonal positions;
@@ -693,7 +812,10 @@ constant-coefficient case $M\equiv A$.
 \subsection{The spectrum of \texorpdfstring{$A=J(e)$}{A=J(e)}}
 
 By~\cite[proof of Lemma~3]{MWS25}, the characteristic polynomial of $A$ is
-$s^4+\beta_3s^3+\beta_2s^2+\beta_1s+\beta_0$ with
+\[
+s^4+\beta_3s^3+\beta_2s^2+\beta_1s+\beta_0,
+\]
+where
 \begin{align*}
 \beta_3&=\alpha_4+\alpha_6+\alpha_2e_4+\alpha_8e_1,\\
 \beta_2&=\alpha_4\alpha_6+\alpha_2\alpha_4e_4+\alpha_2\alpha_6e_4+\alpha_4\alpha_8e_1+\alpha_6\alpha_8e_1,\\
@@ -705,8 +827,10 @@ Lemma~\ref{lem:cyclic}(c) for $n=2$ gives the same coefficients, as it must, sin
 $DF(\hat e)=\Phi J(e)\Phi^{-1}$.
 
 Order the eigenvalues $\lambda_1,\dots,\lambda_4$ of $A$ so that
-$\Real\lambda_1\ge\Real\lambda_2\ge\Real\lambda_3\ge\Real\lambda_4$, with complex-conjugate
-eigenvalues adjacent.
+\[
+\Real\lambda_1\ge\Real\lambda_2\ge\Real\lambda_3\ge\Real\lambda_4,
+\]
+with complex-conjugate eigenvalues adjacent.
 
 \begin{lemma}\label{lem:spec}
 \leavevmode
@@ -750,7 +874,10 @@ $p\in E_1$, $q\in E_3$ and nonzero $w_1\in E_1$, $w_3\in E_3$,
 \begin{equation}\label{eq:dom}
 \frac{|e^{TA}q|}{|e^{TA}w_1|}\to0,\qquad\frac{|e^{-TA}p|}{|e^{-TA}w_3|}\to0\qquad(T\to\infty).
 \end{equation}
-Indeed, for any $\epsilon>0$ both ratios are $O(e^{-(\Real\lambda_2-\Real\lambda_3-\epsilon)T})$.
+Indeed, for any $\epsilon>0$ both ratios are
+\[
+O\bigl(e^{-(\Real\lambda_2-\Real\lambda_3-\epsilon)T}\bigr).
+\]
 
 By Lemma~\ref{lem:spec}(c), $A|_{E_3}$ is Hurwitz. Hence there are an inner product
 $\langle\cdot,\cdot\rangle_P$ on $E_3$ and $\mu>0$ such that
@@ -788,8 +915,10 @@ $\Etop,\Ebot\subset E$ be subspaces with $\Etop\cap\Ebot=\{0\}$. Assume:
 \begin{enumerate}[label=(\roman*)]
 \item $\Phi_t(K\setminus\{0\})\subset\interior K$ for all $t>0$;
 \item $\Phi_t\Ebot=\Ebot$ for all $t$;
-\item (backward dominance) $|\Phi_{-T}p|/|\Phi_{-T}w|\to0$ as $T\to\infty$, for all $p\in\Etop$ and
-$0\ne w\in\Ebot$;
+\item (backward dominance) for all $p\in\Etop$ and $0\ne w\in\Ebot$,
+\[
+\frac{|\Phi_{-T}p|}{|\Phi_{-T}w|}\to0\qquad(T\to\infty);
+\]
 \item $K$ contains no subspace of dimension greater than $\dim\Etop$.
 \end{enumerate}
 Then $\Ebot\cap K=\{0\}$.
@@ -805,11 +934,17 @@ $E$.
 D_n=\{u\in S_1:\Phi_{-n}u\in C\}.
 \]
 Each $D_n$ is compact. The sets are nested: if $u\in D_{n+1}$, then
-$\Phi_{-n}u=\Phi_1\Phi_{-(n+1)}u\in C$. Each is nonempty, since it contains
+\[
+\Phi_{-n}u=\Phi_1\Phi_{-(n+1)}u\in C .
+\]
+Each is nonempty, since it contains
 $\Phi_nw/|\Phi_nw|$. By Cantor's intersection theorem there is $v\in\bigcap_nD_n$.
 
 Then $\Phi_{-T}v\in C$ for every $T\ge0$: choose an integer $n\ge T$ and write
-$\Phi_{-T}v=\Phi_{n-T}\Phi_{-n}v$. In particular $v=\Phi_0v\in\Ebot$, and $|v|=1$.
+\[
+\Phi_{-T}v=\Phi_{n-T}\Phi_{-n}v .
+\]
+In particular $v=\Phi_0v\in\Ebot$, and $|v|=1$.
 
 \emph{Step 2: a uniform neighbourhood inside $\interior K$.} The set $\Sigma:=\Phi_1(C\cap S_1)$ is
 compact. By (i) it is contained in the open set $\interior K$. Hence there is $\delta>0$ such that
@@ -820,8 +955,11 @@ $T\ge0$ with
 \[
 |\Phi_{-T}p|<\frac{\delta|c|}{N+1}\,|\Phi_{-T}v| .
 \]
-Let $\tilde u=\Phi_{-(T+1)}v\in C$ and $a=|\tilde u|>0$. Then $\sigma:=\Phi_1(\tilde u/a)\in\Sigma$
-and $\Phi_{-T}v=a\sigma$. Since $|\sigma|\le N$, we get $|\Phi_{-T}p|<\delta|c|a$.
+Let
+\[
+\tilde u=\Phi_{-(T+1)}v\in C,\qquad a=|\tilde u|>0,\qquad\sigma:=\Phi_1(\tilde u/a)\in\Sigma .
+\]
+Then $\Phi_{-T}v=a\sigma$. Since $|\sigma|\le N$, we get $|\Phi_{-T}p|<\delta|c|a$.
 
 Therefore
 \[
@@ -935,8 +1073,13 @@ Lemma~\ref{lem:spec} we have $\lambda_{1,2}=u\pm i\nu$ with $u\ge0$, $\nu\ne0$, 
 $\Real\lambda_{3,4}<0$.
 
 \emph{Tangency implies \eqref{eq:tangent}.} Write
-$W^{ss}_{\mathrm{loc}}(e)=\{e+w+h(w):w\in E_3,\ |w|<\rho\}$, where $h:E_3\to E_1$ is $C^1$ with
-$h(0)=0$ and $Dh(0)=0$. For $z=w+h(w)$ we have $\pi_1z=h(w)$ and $|w|=|\pi_3z|\le\|\pi_3\|\,|z|$.
+\[
+W^{ss}_{\mathrm{loc}}(e)=\{e+w+h(w):w\in E_3,\ |w|<\rho\},
+\]
+where $h:E_3\to E_1$ is $C^1$ with $h(0)=0$ and $Dh(0)=0$. For $z=w+h(w)$ we have
+\[
+\pi_1z=h(w),\qquad|w|=|\pi_3z|\le\|\pi_3\|\,|z|.
+\]
 Hence
 \[
 |\pi_1z|/|z|\le\|\pi_3\|\,|h(w)|/|w|\to0 .
@@ -949,13 +1092,19 @@ converging to $e$ eventually lies in it. Take $W^{ss}_{\mathrm{loc}}=W^s_{\mathr
 
 \emph{Case $u=0$.} Then $\lambda_{1,2}=\pm i\nu$ and $\Real\lambda_{3,4}<0$. Since $f$ is
 polynomial, for each $k$ there is a local $C^k$ center manifold $W^c$ tangent to
-$E_1$~\cite{Car81,Van89}. Write the reduced equation on $W^c$ as $\dot\xi=A|_{E_1}\xi+R(\xi)$ with
-$R(\xi)=O(|\xi|^2)$.
+$E_1$~\cite{Car81,Van89}. Write the reduced equation on $W^c$ as
+\[
+\dot\xi=A|_{E_1}\xi+R(\xi),\qquad R(\xi)=O(|\xi|^2).
+\]
 
 By the reduction principle~\cite{Pli64,Car81}, $e$ is stable for \eqref{eq:sys} if and only if $0$
 is stable for the reduced equation. Hence $0$ is unstable for the reduced planar equation.
 
-In polar coordinates adapted to $A|_{E_1}$, $\dot\theta=\nu+O(|\xi|)$. So near $0$ the first-return
+In polar coordinates adapted to $A|_{E_1}$,
+\[
+\dot\theta=\nu+O(|\xi|).
+\]
+So near $0$ the first-return
 map $P$ to a ray is defined, continuous and increasing, with $P(0)=0$. There are three
 possibilities:
 \begin{itemize}
@@ -1006,16 +1155,27 @@ Let $w=\pi_3z\in E_3$. Since $\pi_3$ commutes with $A$, \eqref{eq:taylor} gives
 \dot w=Aw+\pi_3g(z).
 \]
 In Case~I, $\sP(z)\ge\sm(z)\ge2$. By Corollary~\ref{cor:quant}(a) and equivalence of norms on $E_3$,
-$|z|\le C|w|_P$ for a constant $C$.
+\[
+|z|\le C|w|_P
+\]
+for a constant $C$.
 
 Let $\upsilon(t)=|w(t)|_P^2$. By~\eqref{eq:lyap} and $|g(z)|\le k|z|^2$,
 \[
 \dot \upsilon=2\langle Aw,w\rangle_P+2\langle\pi_3g(z),w\rangle_P\le-2\mu \upsilon+K\upsilon^{3/2}
 \]
-for a constant $K$. Since $e\in\omega$, there is $t_1\ge0$ with $\upsilon(t_1)<\theta:=(\mu/K)^2$.
-While $\upsilon\le\theta$, we have $K\upsilon^{3/2}\le\mu \upsilon$, hence $\dot \upsilon\le-\mu \upsilon$.
-
-A continuity argument therefore gives $\upsilon(t)\le \upsilon(t_1)e^{-\mu(t-t_1)}$ for all $t\ge t_1$.
+for a constant $K$. Since $e\in\omega$, there is $t_1\ge0$ with
+\[
+\upsilon(t_1)<\theta:=(\mu/K)^2 .
+\]
+While $\upsilon\le\theta$, we have $K\upsilon^{3/2}\le\mu \upsilon$, hence
+\[
+\dot \upsilon\le-\mu \upsilon .
+\]
+A continuity argument therefore gives
+\[
+\upsilon(t)\le \upsilon(t_1)e^{-\mu(t-t_1)}\qquad(t\ge t_1).
+\]
 Thus $|z(t)|\le C\upsilon(t)^{1/2}\to0$, and $\omega=\{e\}$.
 
 \paragraph{Case II: $\omega=\{e\}$.}
@@ -1038,7 +1198,7 @@ contradiction.
 Moreover $\{e\}\subsetneq\omega$ and $\omega$ is compact. By the Butler--McGehee
 lemma~\cite{FW84,BFW86,SW95,ST11}, there is $r\in\omega\setminus\{e\}$ with $\varphi_t(r)\to e$.
 
-By Lemma~\ref{lem:local}(b), the ratio $|\pi_1(\varphi_t(r)-e)|/|\varphi_t(r)-e|$ tends to $0$. So
+By Lemma~\ref{lem:local}(b), the ratio in~\eqref{eq:tangent} tends to $0$. So
 for large $t$ it is smaller than $c_1$. By Corollary~\ref{cor:quant}(b) this forces
 $\sm(\varphi_t(r)-e)\ge2$, that is, $\varphi_t(r)-e\notin\Pm\supset\Pp$. This contradicts
 \eqref{eq:star}.
